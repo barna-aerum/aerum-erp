@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aerum OS v0.1 — Longevity Center Operating System</title>
+<style>
+:root{
+  --bg:#F6F3ED; --bg2:#EFEBE2; --card:#FFFFFF; --line:#E6E0D4; --line2:#D8D1C2;
+  --ink:#22271F; --ink2:#5C6156; --ink3:#8B8F84;
+  --green:#1E4D3B; --green2:#163A2C; --green-soft:#E4EDE6; --green-mid:#3B7A5E;
+  --gold:#B99757; --gold-soft:#F4EBDA;
+  --ok:#2E7D4F; --ok-bg:#E3F0E7;
+  --warn:#A8731E; --warn-bg:#F8EDD8;
+  --danger:#B03A2E; --danger-bg:#F7E3E0;
+  --info:#3E5F8A; --info-bg:#E4EBF4;
+  --purple:#6B4E8E; --purple-bg:#ECE5F4;
+  --muted-bg:#EEECE5; --radius:14px;
+  --shadow:0 1px 2px rgba(34,39,31,.05),0 4px 16px rgba(34,39,31,.06);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--green2);color:#F2EFE7}
+.logo{display:flex;align-items:baseline;gap:10px}
+.logo .mark{font-family:var(--serif);font-size:21px;letter-spacing:.14em;font-weight:600;color:#F2EFE7}
+.logo .sub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#B7C4B4}
+.mode-switch{display:flex;background:rgba(255,255,255,.10);border-radius:999px;padding:3px;margin-left:12px}
+.mode-switch button{border:none;background:transparent;color:#CBD4C6;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:600}
+.mode-switch button.on{background:#F6F3ED;color:var(--green2)}
+.topbar .spacer{flex:1}
+.top-btn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#EDE9DD;border-radius:10px;padding:7px 14px;font-size:12.5px;font-weight:600}
+.top-btn:hover{background:rgba(255,255,255,.16)}
+.top-btn.gold{background:var(--gold);border-color:var(--gold);color:#231F14}
+.portal-as{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#CBD4C6}
+.portal-as select{background:rgba(255,255,255,.10);color:#F2EFE7;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:5px 8px;font-size:12.5px}
+.loc-chip{font-size:11.5px;color:#B7C4B4;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 12px}
+/* ---------- Layout ---------- */
+.shell{display:flex;min-height:calc(100vh - 52px)}
+.sidenav{width:212px;flex:none;background:#FBFAF6;border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto}
+.sidenav .nav-item{display:flex;align-items:center;gap:10px;width:100%;border:none;background:transparent;text-align:left;padding:9px 12px;border-radius:10px;font-size:13.5px;color:var(--ink2);font-weight:500;margin-bottom:2px}
+.sidenav .nav-item:hover{background:var(--bg2)}
+.sidenav .nav-item.on{background:var(--green);color:#F4F2EA;font-weight:600}
+.sidenav .nav-item .ic{width:20px;text-align:center;font-size:14px;opacity:.85}
+.sidenav .nav-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);padding:12px 12px 6px}
+.main{flex:1;padding:22px 26px 60px;max-width:1240px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{font-family:var(--serif);font-size:25px;font-weight:600;color:var(--green2)}
+.page-head .desc{color:var(--ink2);font-size:13px;margin-top:3px}
+/* ---------- Cards / grids ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card .card-h h3{font-size:13.5px;font-weight:700;color:var(--ink)}
+.card .card-h .hint{font-size:11.5px;color:var(--ink3)}
+.card .card-b{padding:14px 16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+.g32{grid-template-columns:2fr 1fr}.g23{grid-template-columns:1fr 2fr}
+@media(max-width:1000px){.g2,.g3,.g4,.g32,.g23{grid-template-columns:1fr}}
+/* ---------- KPI tiles ---------- */
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .k-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.kpi .k-val{font-family:var(--serif);font-size:26px;color:var(--green2);margin-top:4px}
+.kpi .k-sub{font-size:11.5px;color:var(--ink2);margin-top:2px}
+/* ---------- Badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2.5px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-danger{background:var(--danger-bg);color:var(--danger)}
+.b-info{background:var(--info-bg);color:var(--info)}
+.b-purple{background:var(--purple-bg);color:var(--purple)}
+.b-muted{background:var(--muted-bg);color:var(--ink2)}
+.b-gold{background:var(--gold-soft);color:#8A6C2C}
+/* ---------- Tables ---------- */
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:700}
+.tbl td{padding:10px;border-bottom:1px solid #F0EDE4;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.click:hover{background:#FAF8F2;cursor:pointer}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+/* ---------- Buttons ---------- */
+.btn{border:none;border-radius:10px;padding:8px 15px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.btn-pri{background:var(--green);color:#F4F2EA}.btn-pri:hover{background:var(--green2)}
+.btn-sec{background:#fff;border:1px solid var(--line2);color:var(--ink)}.btn-sec:hover{background:var(--bg2)}
+.btn-gold{background:var(--gold);color:#231F14}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid #E7C4BF}
+.btn-sm{padding:5px 11px;font-size:11.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* ---------- Alerts ---------- */
+.alert{display:flex;gap:11px;align-items:flex-start;border-radius:12px;padding:12px 14px;font-size:13px;border:1px solid transparent;margin-bottom:10px}
+.alert .a-ic{font-size:15px;line-height:1.3}
+.alert b{display:block;margin-bottom:1px}
+.alert.a-warn{background:var(--warn-bg);border-color:#EAD7AE;color:#6E4E14}
+.alert.a-danger{background:var(--danger-bg);border-color:#E7C4BF;color:#7C2C22}
+.alert.a-info{background:var(--info-bg);border-color:#C9D6E8;color:#2E4B70}
+.alert.a-ok{background:var(--ok-bg);border-color:#BFDCC9;color:#1F5A38}
+.alert .btn{margin-left:auto;flex:none}
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:none;background:transparent;padding:9px 14px;font-size:13px;font-weight:600;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--green2);border-bottom-color:var(--green)}
+/* ---------- Misc ---------- */
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--green-soft);color:var(--green2);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.avatar.lg{width:52px;height:52px;font-size:17px}
+.mini{font-size:11.5px;color:var(--ink3)}
+.mini2{font-size:12px;color:var(--ink2)}
+.dl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13px}
+.dl dt{color:var(--ink3)}
+.dl dd{color:var(--ink)}
+.hr{border:none;border-top:1px solid var(--line);margin:12px 0}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.strike{text-decoration:line-through;color:var(--ink3)}
+.bar{height:7px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--green-mid)}
+.bar.gold i{background:var(--gold)}
+.bar.warn i{background:var(--warn)}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.section-t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin:16px 0 8px}
+select.inp,input.inp,textarea.inp{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink);width:100%}
+label.lbl{font-size:11.5px;font-weight:700;color:var(--ink2);display:block;margin-bottom:4px}
+/* ---------- Checklist ---------- */
+.check-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #F0EDE4;font-size:13px}
+.check-row:last-child{border-bottom:none}
+.check-row .ci{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.ci.pass{background:var(--ok-bg);color:var(--ok)}
+.ci.fail{background:var(--danger-bg);color:var(--danger)}
+.ci.warn{background:var(--warn-bg);color:var(--warn)}
+/* ---------- Calendar ---------- */
+.cal-wrap{overflow-x:auto}
+.cal{display:grid;min-width:860px}
+.cal .lane-h{font-size:12px;font-weight:700;color:var(--ink);padding:8px 10px;border-bottom:1px solid var(--line);background:#FBFAF6;position:sticky;top:0}
+.cal .lane-h .mini{font-weight:500}
+.cal .timecol{font-size:10.5px;color:var(--ink3);text-align:right;padding-right:8px;font-variant-numeric:tabular-nums}
+.lane{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 59px,#F0EDE4 59px 60px)}
+.evt{position:absolute;left:5px;right:5px;border-radius:9px;padding:6px 9px;font-size:11.5px;line-height:1.3;overflow:hidden;border:1px solid;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.evt b{display:block;font-size:11.5px}
+.evt.e-ok{background:var(--green-soft);border-color:#C4D8C9;color:var(--green2)}
+.evt.e-gold{background:var(--gold-soft);border-color:#E4D3AC;color:#6E5620}
+.evt.e-info{background:var(--info-bg);border-color:#C9D6E8;color:#2E4B70}
+.evt.e-warn{background:var(--warn-bg);border-color:#EAD7AE;color:#6E4E14}
+.evt.e-mut{background:var(--muted-bg);border-color:var(--line2);color:var(--ink2)}
+.evt.turnover{background:repeating-linear-gradient(45deg,#F1EEE6 0 6px,#E9E5D9 6px 12px);border-color:var(--line2);color:var(--ink3);font-size:10px;display:flex;align-items:center;justify-content:center}
+.evt.maint{background:repeating-linear-gradient(45deg,var(--danger-bg) 0 8px,#F1D5D1 8px 16px);border-color:#E7C4BF;color:#7C2C22}
+/* ---------- Drawer / modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(24,28,22,.45);z-index:90;display:none}
+.overlay.open{display:block}
+.drawer{position:fixed;top:0;right:-460px;width:440px;max-width:94vw;height:100vh;background:#FDFCF9;z-index:100;box-shadow:-8px 0 32px rgba(0,0,0,.18);transition:right .25s ease;display:flex;flex-direction:column}
+.drawer.open{right:0}
+.drawer .d-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--green2);color:#F2EFE7}
+.drawer .d-head h3{font-family:var(--serif);font-size:17px;font-weight:600}
+.drawer .d-body{flex:1;overflow-y:auto;padding:16px 20px}
+.flow-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.flow-item .f-n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;margin-right:8px}
+.flow-item b{font-size:13px}
+.flow-item p{font-size:12px;color:var(--ink2);margin:6px 0 8px}
+.modal{position:fixed;inset:0;z-index:110;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.modal.open{display:flex}
+.modal .m-card{background:#FDFCF9;border-radius:16px;max-width:640px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,.25)}
+.modal .m-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.modal .m-head h3{font-family:var(--serif);font-size:18px;color:var(--green2)}
+.modal .m-body{padding:18px 20px}
+.modal .m-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.x-btn{border:none;background:transparent;font-size:18px;color:inherit;opacity:.7}
+.x-btn:hover{opacity:1}
+/* ---------- Toast ---------- */
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:130;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--green2);color:#F2EFE7;border-radius:12px;padding:11px 18px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .25s ease}
+.toast.warn{background:#7A5514}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* ---------- Portal ---------- */
+.portal-hero{background:linear-gradient(135deg,var(--green2),#2A5C46);border-radius:18px;color:#F2EFE7;padding:26px 28px;margin-bottom:18px}
+.portal-hero h2{font-family:var(--serif);font-size:24px;font-weight:600}
+.portal-hero .mini{color:#B7C4B4}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.sd-done{background:var(--ok-bg);color:var(--ok)}
+.sd-cur{background:var(--gold);color:#231F14}
+.sd-todo{background:var(--muted-bg);color:var(--ink3)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:46px}
+.spark i{flex:1;background:var(--green-mid);border-radius:3px 3px 0 0;min-width:8px;opacity:.85}
+.spark i.hi{background:var(--gold)}
+.meas-big{font-family:var(--serif);font-size:24px;color:var(--green2)}
+.delta-up{color:var(--ok);font-weight:700;font-size:12px}
+.delta-down{color:var(--danger);font-weight:700;font-size:12px}
+.proto-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F0EDE4;align-items:center}
+.proto-step:last-child{border-bottom:none}
+.footer-note{text-align:center;color:var(--ink3);font-size:11px;margin-top:34px}
+.locked{opacity:.55;pointer-events:none;filter:grayscale(.3)}
+.role-toggle{display:flex;background:var(--bg2);border-radius:999px;padding:3px}
+.role-toggle button{border:none;background:transparent;padding:5px 13px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.role-toggle button.on{background:#fff;color:var(--green2);box-shadow:var(--shadow)}
+.check-row.clickable{cursor:pointer;border-radius:8px;margin:0 -6px;padding-left:6px;padding-right:6px}
+.check-row.clickable:hover{background:#F3F0E8}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toasts"></div>
+<div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
+<div class="drawer" id="flowDrawer"></div>
+<div class="modal" id="modal"></div>
+<script>
+/* =====================================================================
+   AERUM OS v0.1 — mock state (reflects data model: Customer, ConsentRecord,
+   IntakeSubmission, ContraindicationFlag, EligibilityStatus, Service, Price,
+   Discount, PackageTemplate, CustomerPackage, PackageUsage, ProtocolTemplate,
+   CustomerProtocol, OrderMirror, PaymentTransaction, InvoiceReference,
+   GiftCard, Booking, TreatmentEvent, TreatmentLog, CustomerMeasurement,
+   Location, Room, Device, MaintenanceEvent, Product, InventoryStock,
+   BatchLot, StockMovement, StaffMember, Competency, Shift, KPI/KPIResult,
+   ExternalSystem, IntegrationEvent)
+   ===================================================================== */
+const TODAY = "2026-07-22";
+const HUF = n => n.toLocaleString("en-US").replace(/,/g," ") + " Ft";
+
+const S = {
+ui:{ mode:"staff", screen:"dashboard", params:{}, portalCustomer:"anna", custTab:"overview", staffRole:"front_desk", calView:"devices", wizard:null, checkinExpanded:"b1" },
+
+location:{ id:"loc1", name:"Aerum Science Park", address:"Budapest, Science Park campus", status:"active", multiNote:"Data model is multi-location ready — Location 2 can be added without migration." },
+
+customers:{
+ anna:{ id:"anna", name:"Anna Kovács", initials:"AK", email:"anna.kovacs@example.com", phone:"+36 30 123 4567", dob:"1988-04-12", lang:"HU", type:"individual", crmStatus:"active", marketing:"opted_in", source:"Website — Google Ads", created:"2026-03-02",
+   onboarding:{ consentData:"signed", consentTerms:"signed", consentMarketing:"signed", intake:"completed", intakeDate:"2026-03-05", status:"completed" },
+   eligibility:{ hbot:"eligible", ihht:"eligible", cryotherapy:"eligible", red_light:"eligible", pemf:"eligible", lymphatic:"eligible", pelvic_floor:"not_checked", diagnostics:"eligible" },
+   flags:[], notes:"Prefers morning slots. Training for half-marathon in October." },
+ peter:{ id:"peter", name:"Péter Nagy", initials:"PN", email:"peter.nagy@example.com", phone:"+36 20 987 6543", dob:"1979-11-03", lang:"HU", type:"individual", crmStatus:"registered", marketing:"opted_in", source:"External webshop", created:"2026-07-20",
+   onboarding:{ consentData:"signed", consentTerms:"not_started", consentMarketing:"signed", intake:"not_started", intakeDate:null, status:"in_progress" },
+   eligibility:{ hbot:"not_checked", ihht:"not_checked", cryotherapy:"not_checked", red_light:"not_checked", pemf:"not_checked", lymphatic:"not_checked", pelvic_floor:"not_checked", diagnostics:"not_checked" },
+   flags:[], notes:"Bought HBOT online 20 Jul. Send onboarding reminder if not completed by 24 Jul." },
+ dora:{ id:"dora", name:"Dóra Tóth", initials:"DT", email:"dora.toth@example.com", phone:"+36 70 555 2211", dob:"1972-06-28", lang:"HU", type:"individual", crmStatus:"registered", marketing:"opted_out", source:"Referral — existing member", created:"2026-07-15",
+   onboarding:{ consentData:"signed", consentTerms:"signed", consentMarketing:"not_started", intake:"review_needed", intakeDate:"2026-07-18", status:"review_needed" },
+   eligibility:{ hbot:"review_needed", ihht:"review_needed", cryotherapy:"review_needed", red_light:"eligible", pemf:"eligible", lymphatic:"eligible", pelvic_floor:"not_checked", diagnostics:"eligible" },
+   flags:[{ id:"fl1", category:"HBOT / IHHT / Cryotherapy", severity:"review_needed", flagType:"medical_review", source:"intake_form", created:"2026-07-18",
+     frontDeskText:"Medical review required before pressure- and cold-based treatments. Do not book HBOT, IHHT or Cryotherapy until cleared.",
+     medicalText:"Intake reports a cardiovascular condition (managed hypertension + arrhythmia history, 2023). Requires medical reviewer sign-off for hyperbaric, hypoxic and whole-body cold exposure. Red light, PEMF, lymphatic OK.", resolved:false }],
+   notes:"" },
+ corp:{ id:"corp", name:"Example Zrt. Employee", initials:"EZ", email:"employee@examplezrt.hu", phone:"+36 1 234 5678", dob:"1990-01-15", lang:"HU", type:"corporate_beneficiary", crmStatus:"active", marketing:"unknown", source:"Corporate partner — Example Zrt.", created:"2026-06-01",
+   onboarding:{ consentData:"signed", consentTerms:"signed", consentMarketing:"not_started", intake:"completed", intakeDate:"2026-06-04", status:"completed" },
+   eligibility:{ hbot:"eligible", ihht:"eligible", cryotherapy:"eligible", red_light:"eligible", pemf:"eligible", lymphatic:"eligible", pelvic_floor:"not_checked", diagnostics:"eligible" },
+   flags:[], notes:"Corporate credit billing = Phase 2. Currently invoiced to Example Zrt. per statement.", corporate:true },
+ influ:{ id:"influ", name:"Influencer Partner", initials:"IP", email:"collab@influencer.example", phone:"+36 30 700 8899", dob:"1995-09-09", lang:"HU", type:"individual", crmStatus:"active", marketing:"opted_in", source:"Marketing collaboration", created:"2026-05-10",
+   onboarding:{ consentData:"signed", consentTerms:"signed", consentMarketing:"signed", intake:"completed", intakeDate:"2026-05-12", status:"completed" },
+   eligibility:{ hbot:"eligible", ihht:"eligible", cryotherapy:"eligible", red_light:"eligible", pemf:"eligible", lymphatic:"eligible", pelvic_floor:"not_checked", diagnostics:"eligible" },
+   flags:[], notes:"Marketing collaboration — July Instagram campaign. All treatments complimentary, tagged marketing_collaboration." }
+},
+
+services:[
+ { id:"hbot", name:"HBOT Session", cat:"hbot", type:"treatment", dur:75, turn:20, price:42000, requiresIntake:true, device:"HBOT Chamber 1", room:"HBOT Suite", desc:"Hyperbaric oxygen therapy, 1.5–2.0 ATA" },
+ { id:"ihht", name:"IHHT Session", cat:"ihht", type:"treatment", dur:50, turn:15, price:28000, requiresIntake:true, device:"IHHT Station 1", room:"Therapy Room 1", desc:"Intermittent hypoxic–hyperoxic training" },
+ { id:"cryo", name:"Cryotherapy", cat:"cryotherapy", type:"treatment", dur:15, turn:10, price:14000, requiresIntake:true, device:"Cryotherapy Chamber 1", room:"Cryo Room", desc:"Whole-body cryotherapy, −85 °C" },
+ { id:"redlight", name:"Red Light Therapy", cat:"red_light", type:"treatment", dur:25, turn:10, price:12000, requiresIntake:true, device:"Red Light Bed 1", room:"Light & Recovery Room", desc:"Full-body photobiomodulation" },
+ { id:"pemf", name:"PEMF Session", cat:"pemf", type:"treatment", dur:30, turn:10, price:11000, requiresIntake:true, device:"PEMF Mat 1", room:"Light & Recovery Room", desc:"Pulsed electromagnetic field therapy" },
+ { id:"lymph", name:"Lymphatic Drainage", cat:"lymphatic", type:"treatment", dur:45, turn:15, price:16000, requiresIntake:true, device:"Lymphatic Compression System 1", room:"Therapy Room 1", desc:"Compression lymphatic drainage" },
+ { id:"pelvic", name:"Pelvic Floor Chair", cat:"pelvic_floor", type:"treatment", dur:30, turn:10, price:18000, requiresIntake:true, device:"Pelvic Floor Chair 1", room:"Therapy Room 1", desc:"HIFEM pelvic floor strengthening" },
+ { id:"vo2", name:"VO2 Max Test", cat:"diagnostics", type:"diagnostic", dur:60, turn:15, price:32000, requiresIntake:true, device:"VO2/RMR System 1", room:"Diagnostics Lab", desc:"Cardiopulmonary exercise test" },
+ { id:"rmr", name:"RMR Test", cat:"diagnostics", type:"diagnostic", dur:45, turn:15, price:24000, requiresIntake:true, device:"VO2/RMR System 1", room:"Diagnostics Lab", desc:"Resting metabolic rate measurement" },
+ { id:"hrv", name:"HRV Assessment", cat:"diagnostics", type:"diagnostic", dur:30, turn:10, price:15000, requiresIntake:true, device:null, room:"Diagnostics Lab", desc:"Heart-rate variability assessment" },
+ { id:"inbody", name:"InBody Analysis", cat:"diagnostics", type:"diagnostic", dur:20, turn:5, price:9000, requiresIntake:false, device:"InBody Analyzer 1", room:"Diagnostics Lab", desc:"Bioimpedance body composition" }
+],
+
+rooms:[
+ { id:"r1", name:"HBOT Suite", type:"treatment_room", status:"available" },
+ { id:"r2", name:"Cryo Room", type:"treatment_room", status:"available" },
+ { id:"r3", name:"Light & Recovery Room", type:"treatment_room", status:"available" },
+ { id:"r4", name:"Therapy Room 1", type:"treatment_room", status:"available" },
+ { id:"r5", name:"Diagnostics Lab", type:"diagnostics_room", status:"available" },
+ { id:"r6", name:"Lounge & Retail", type:"lounge", status:"available" }
+],
+
+devices:[
+ { id:"d1", name:"HBOT Chamber 1", type:"hbot", room:"HBOT Suite", status:"available", lastMaint:"2026-06-30", nextMaint:"2026-09-30", interval:90 },
+ { id:"d2", name:"IHHT Station 1", type:"ihht", room:"Therapy Room 1", status:"maintenance", lastMaint:"2026-07-21", nextMaint:"2026-07-23", interval:180, maintNote:"Annual calibration by supplier — back Thu 23 Jul" },
+ { id:"d3", name:"Cryotherapy Chamber 1", type:"cryotherapy", room:"Cryo Room", status:"available", lastMaint:"2026-07-01", nextMaint:"2026-10-01", interval:90 },
+ { id:"d4", name:"Red Light Bed 1", type:"red_light", room:"Light & Recovery Room", status:"available", lastMaint:"2026-05-15", nextMaint:"2026-11-15", interval:180 },
+ { id:"d5", name:"PEMF Mat 1", type:"pemf", room:"Light & Recovery Room", status:"available", lastMaint:"2026-02-01", nextMaint:"2026-08-01", interval:180, maintDueSoon:true },
+ { id:"d6", name:"Lymphatic Compression System 1", type:"lymphatic", room:"Therapy Room 1", status:"available", lastMaint:"2026-06-10", nextMaint:"2026-12-10", interval:180 },
+ { id:"d7", name:"Pelvic Floor Chair 1", type:"pelvic_floor", room:"Therapy Room 1", status:"available", lastMaint:"2026-06-20", nextMaint:"2026-12-20", interval:180 },
+ { id:"d8", name:"VO2/RMR System 1", type:"diagnostics", room:"Diagnostics Lab", status:"available", lastMaint:"2026-07-05", nextMaint:"2027-01-05", interval:180 },
+ { id:"d9", name:"InBody Analyzer 1", type:"diagnostics", room:"Diagnostics Lab", status:"available", lastMaint:"2026-07-05", nextMaint:"2027-01-05", interval:180 }
+],
+
+staff:[
+ { id:"st1", name:"Réka Szabó", role:"front_desk", roleLabel:"Front Desk", onShift:true, shift:"08:00–16:00", comps:[] },
+ { id:"st2", name:"Bence Farkas", role:"treatment_specialist", roleLabel:"Treatment Specialist", onShift:true, shift:"08:00–16:00", comps:["hbot","ihht","cryotherapy","red_light","pemf"] },
+ { id:"st3", name:"Lilla Németh", role:"treatment_specialist", roleLabel:"Treatment Specialist", onShift:true, shift:"10:00–18:00", comps:["cryotherapy","red_light","lymphatic","pelvic_floor"] },
+ { id:"st4", name:"Dr. Eszter Varga", role:"medical_reviewer", roleLabel:"Medical Reviewer", onShift:true, shift:"09:00–13:00", comps:["hbot","ihht","cryotherapy"] },
+ { id:"st5", name:"Márton Kiss", role:"diagnostics_specialist", roleLabel:"Diagnostics Specialist", onShift:true, shift:"08:00–16:00", comps:["diagnostics"] },
+ { id:"st6", name:"Judit Horváth", role:"center_manager", roleLabel:"Center Manager", onShift:false, shift:"— (off today)", comps:[] }
+],
+
+kpis:[
+ { staff:"Bence Farkas", kpi:"Treatment utilization", target:"75%", actual:"78%", status:"on_track" },
+ { staff:"Lilla Németh", kpi:"Rebooking rate after treatment", target:"50%", actual:"41%", status:"behind" },
+ { staff:"Réka Szabó", kpi:"Onboarding completion before 1st visit", target:"95%", actual:"92%", status:"watch" },
+ { staff:"Márton Kiss", kpi:"Recheck scheduled at baseline", target:"80%", actual:"86%", status:"on_track" },
+ { staff:"Judit Horváth", kpi:"Discount % of gross revenue", target:"< 8%", actual:"6.4%", status:"on_track" }
+],
+
+packages:[
+ { id:"pk1", customer:"anna", name:"Cryotherapy 10 Bérlet", type:"session_based", total:10, used:6, purchased:"2026-05-04", expires:"2026-10-15", crossLocation:true, status:"active", price:119000,
+   usage:[
+     { date:"2026-05-06", service:"Cryotherapy", loc:"Aerum Science Park" },
+     { date:"2026-05-13", service:"Cryotherapy", loc:"Aerum Science Park" },
+     { date:"2026-05-27", service:"Cryotherapy", loc:"Aerum Science Park" },
+     { date:"2026-06-10", service:"Cryotherapy", loc:"Aerum Science Park" },
+     { date:"2026-06-24", service:"Cryotherapy", loc:"Aerum Science Park" },
+     { date:"2026-07-08", service:"Cryotherapy", loc:"Aerum Science Park" } ] }
+],
+
+packageTemplates:[
+ { id:"pt1", name:"Cryotherapy 10 Bérlet", type:"session_based", contents:"10 × Cryotherapy", validity:"180 days", cross:true, price:119000 },
+ { id:"pt2", name:"HBOT 5 Bérlet", type:"session_based", contents:"5 × HBOT Session", validity:"120 days", cross:true, price:189000 },
+ { id:"pt3", name:"Recovery Mix 12", type:"mixed", contents:"Any 12 of: Cryo / Red Light / PEMF / Lymphatic", validity:"180 days", cross:true, price:148000 },
+ { id:"pt4", name:"Diagnostics Credit 100", type:"credit_based", contents:"100 000 Ft credit for diagnostics", validity:"365 days", cross:false, price:100000, phase:"later" }
+],
+
+protocolTemplates:[
+ { id:"pr1", name:"Stress & Recovery", goal:"Lower chronic stress load, improve HRV and sleep quality", weeks:8, baseline:true, recheck:true, price:288000,
+   items:[ {svc:"HRV Assessment", n:2, freq:"baseline + recheck"}, {svc:"Cryotherapy", n:8, freq:"1×/week"}, {svc:"PEMF Session", n:6, freq:"~1×/week"}, {svc:"Red Light Therapy", n:6, freq:"~1×/week"}, {svc:"HBOT Session", n:4, freq:"every 2 weeks"} ] },
+ { id:"pr2", name:"Metabolic Reset", goal:"Improve body composition, RMR and metabolic flexibility", weeks:12, baseline:true, recheck:true, price:342000,
+   items:[ {svc:"InBody Analysis", n:3, freq:"baseline / mid / recheck"}, {svc:"RMR Test", n:2, freq:"baseline + recheck"}, {svc:"IHHT Session", n:10, freq:"~1×/week"}, {svc:"Cryotherapy", n:8, freq:"~1×/week"} ] },
+ { id:"pr3", name:"Sleep Optimization", goal:"Improve sleep onset, depth and morning HRV", weeks:6, baseline:true, recheck:true, price:198000,
+   items:[ {svc:"HRV Assessment", n:2, freq:"baseline + recheck"}, {svc:"PEMF Session", n:6, freq:"1×/week"}, {svc:"Red Light Therapy", n:6, freq:"1×/week"} ] },
+ { id:"pr4", name:"Active Recovery", goal:"Faster recovery for training blocks and competition", weeks:4, baseline:false, recheck:false, price:126000,
+   items:[ {svc:"Cryotherapy", n:6, freq:"~2×/week"}, {svc:"Lymphatic Drainage", n:4, freq:"1×/week"}, {svc:"Red Light Therapy", n:4, freq:"1×/week"} ] },
+ { id:"pr5", name:"Executive Baseline", goal:"Full physiological baseline for busy executives", weeks:2, baseline:true, recheck:false, price:96000,
+   items:[ {svc:"VO2 Max Test", n:1, freq:"once"}, {svc:"RMR Test", n:1, freq:"once"}, {svc:"InBody Analysis", n:1, freq:"once"}, {svc:"HRV Assessment", n:1, freq:"once"} ] }
+],
+
+customerProtocols:[
+ { id:"cp1", customer:"anna", template:"Stress & Recovery", status:"active", start:"2026-06-10", targetEnd:"2026-08-05", customized:true, customNote:"HBOT reduced 4 → 2 sessions (customer preference); PEMF +2 sessions.", assignedBy:"Dr. Eszter Varga",
+   baselineDone:"2026-06-10", recheckDue:"2026-08-05",
+   steps:[ {svc:"HRV Assessment", done:1, total:2, note:"baseline done · recheck due 05 Aug"},
+           {svc:"Cryotherapy", done:6, total:8, note:"covered by bérlet"},
+           {svc:"PEMF Session", done:3, total:8, note:"customized +2"},
+           {svc:"Red Light Therapy", done:2, total:6, note:""},
+           {svc:"HBOT Session", done:0, total:2, note:"customized −2"} ] }
+],
+
+orders:[
+ { id:"o1", customer:"peter", source:"external_webshop", extId:"WS-2026-1147", type:"service_purchase", item:"HBOT Session × 1", gross:42000, list:42000, commercial:"paid", operational:"pending_onboarding", created:"2026-07-20 21:14", payMethod:"online_card", provider:"SimplePay (mirror)", invoice:{ status:"issued", number:"AERUM-2026-0311", provider:"Billingo" } },
+ { id:"o2", customer:"anna", source:"front_desk", extId:"FD-2026-0892", type:"package_purchase", item:"Cryotherapy 10 Bérlet", gross:119000, list:119000, commercial:"paid", operational:"partially_used", created:"2026-05-04 10:22", payMethod:"card_terminal", provider:"Terminal", invoice:{ status:"issued", number:"AERUM-2026-0198", provider:"Billingo" } },
+ { id:"o3", customer:"influ", source:"front_desk", extId:"FD-2026-0921", type:"complimentary_service", item:"Red Light Therapy × 1", gross:0, list:12000, commercial:"complimentary", operational:"completed", created:"2026-07-22 08:35", payMethod:"—", provider:"—", invoice:{ status:"not_requested", number:"—", provider:"Billingo" },
+   discount:{ type:"marketing_collaboration", value:"100%", by:"Judit Horváth", note:"July Instagram campaign — 3 sessions agreed, #2 of 3" } },
+ { id:"o4", customer:"anna", source:"customer_portal", extId:"CP-2026-0533", type:"protocol_purchase", item:"Stress & Recovery Protocol", gross:288000, list:288000, commercial:"paid", operational:"partially_used", created:"2026-06-08 19:03", payMethod:"online_card", provider:"SimplePay (mirror)", invoice:{ status:"issued", number:"AERUM-2026-0241", provider:"Billingo" } },
+ { id:"o5", customer:"corp", source:"corporate", extId:"CORP-2026-0007", type:"service_purchase", item:"VO2 Max Test × 1", gross:32000, list:32000, commercial:"pending_payment", operational:"eligible_to_book", created:"2026-07-21 09:00", payMethod:"corporate_invoice", provider:"Phase 2", invoice:{ status:"requested", number:"—", provider:"Billingo" } }
+],
+
+giftcards:[
+ { code:"AERUM-GIFT-4F7K", buyer:"Guest purchase (webshop)", beneficiary:"— not yet redeemed", initial:50000, remaining:50000, issued:"2026-06-15", expires:"2026-12-31", status:"issued" },
+ { code:"AERUM-GIFT-9Q2M", buyer:"Anna Kovács", beneficiary:"Gábor Kovács", initial:30000, remaining:12000, issued:"2026-04-02", expires:"2026-10-02", status:"partially_used" }
+],
+
+bookings:[
+ { id:"b1", customer:"anna", service:"cryo", start:"09:00", dur:15, turn:10, staff:"Lilla Németh", device:"Cryotherapy Chamber 1", room:"Cryo Room", status:"confirmed", entitlement:"Bérlet: Cryotherapy 10 (4 left)", pkg:"pk1" },
+ { id:"b2", customer:"influ", service:"redlight", start:"08:30", dur:25, turn:10, staff:"Bence Farkas", device:"Red Light Bed 1", room:"Light & Recovery Room", status:"completed", entitlement:"Complimentary (marketing_collaboration)", completedLog:{ start:"08:31", end:"08:56", params:"Full-body · 12 min front / 12 min back", note:"Content shoot during session approved by manager." } },
+ { id:"b3", customer:"anna", service:"hrv", start:"13:00", dur:30, turn:10, staff:"Márton Kiss", device:null, room:"Diagnostics Lab", status:"booked", entitlement:"Protocol: Stress & Recovery" },
+ { id:"b4", customer:"corp", service:"vo2", start:"15:00", dur:60, turn:15, staff:"Márton Kiss", device:"VO2/RMR System 1", room:"Diagnostics Lab", status:"booked", entitlement:"Corporate — invoice pending" },
+ { id:"b5", customer:"dora", service:"redlight", start:"11:30", dur:25, turn:10, staff:"Bence Farkas", device:"Red Light Bed 1", room:"Light & Recovery Room", status:"booked", entitlement:"Pay after treatment", warn:"Contraindication flag on file — Red Light is cleared (eligible), cold/pressure categories are not." }
+],
+
+treatmentLogs:[
+ { id:"tl1", time:"08:56", customer:"Influencer Partner", service:"Red Light Therapy", staff:"Bence Farkas", note:"Completed. Params: full-body, 12 min front / 12 min back. Complimentary — marketing_collaboration.", incident:false }
+],
+
+measurements:{
+ anna:[
+  { type:"VO2 Max", unit:"ml/kg/min", role:"baseline→recheck", series:[ {d:"2026-06-10", v:34.2, role:"baseline"}, {d:"2026-07-15", v:36.8, role:"recheck"} ], goodDir:"up", staffNote:"+7.6% in 5 weeks — consistent with protocol adherence. Next recheck with protocol close-out." },
+  { type:"RMR", unit:"kcal/day", role:"baseline→recheck", series:[ {d:"2026-06-10", v:1470, role:"baseline"}, {d:"2026-07-15", v:1512, role:"recheck"} ], goodDir:"up", staffNote:"Modest rise; aligned with added muscle mass." },
+  { type:"HRV (rMSSD)", unit:"ms", role:"monitoring", series:[ {d:"2026-06-10", v:48, role:"baseline"}, {d:"2026-06-24", v:52}, {d:"2026-07-01", v:49}, {d:"2026-07-08", v:57}, {d:"2026-07-15", v:61, role:"recheck"} ], goodDir:"up", staffNote:"Clear upward trend after week 3. Keep cryo frequency." },
+  { type:"Body Fat (InBody)", unit:"%", role:"baseline→recheck", series:[ {d:"2026-06-10", v:29.4, role:"baseline"}, {d:"2026-07-15", v:27.8, role:"recheck"} ], goodDir:"down", staffNote:"−1.6 pp. Skeletal muscle mass +0.8 kg." },
+  { type:"Blood Pressure (sys)", unit:"mmHg", role:"monitoring", series:[ {d:"2026-06-10", v:128, role:"baseline"}, {d:"2026-07-15", v:121, role:"recheck"} ], goodDir:"down", staffNote:"Within normal range." },
+  { type:"Grip Strength", unit:"kg", role:"baseline→recheck", series:[ {d:"2026-06-10", v:31, role:"baseline"}, {d:"2026-07-15", v:33, role:"recheck"} ], goodDir:"up", staffNote:"" } ]
+},
+
+products:[
+ { id:"p1", name:"Electrolyte Drink", sku:"AER-DRK-001", cat:"food_drink", stock:24, min:12, price:1200, fridge:true, expiry:"2026-08-30", batch:"LOT-E24-07" },
+ { id:"p2", name:"Protein Snack", sku:"AER-SNK-002", cat:"food_drink", stock:8, min:10, price:1500, fridge:false, expiry:"2026-09-15", batch:"LOT-P11-06" },
+ { id:"p3", name:"Magnesium Supplement", sku:"AER-SUP-003", cat:"supplement", stock:42, min:15, price:6900, fridge:false, expiry:"2027-03-01", batch:"LOT-M02-26" },
+ { id:"p4", name:"Omega-3 Supplement", sku:"AER-SUP-004", cat:"supplement", stock:5, min:10, price:8500, fridge:false, expiry:"2027-01-10", batch:"LOT-O14-25" },
+ { id:"p5", name:"Branded Water Bottle", sku:"AER-MRC-005", cat:"branded_merchandise", stock:31, min:10, price:4900, fridge:false, expiry:null, batch:"—" }
+],
+
+stockMovements:[
+ { time:"2026-07-22 08:40", product:"Electrolyte Drink", type:"sale", qty:-1, by:"Réka Szabó" },
+ { time:"2026-07-21 16:12", product:"Protein Snack", type:"sale", qty:-2, by:"Réka Szabó" },
+ { time:"2026-07-21 09:00", product:"Omega-3 Supplement", type:"webshop_sale", qty:-1, by:"Webshop sync" },
+ { time:"2026-07-20 18:30", product:"Electrolyte Drink", type:"spoilage", qty:-2, by:"Lilla Németh" }
+],
+
+integrations:[
+ { name:"External Webshop", type:"external_webshop", status:"planned", sync:"Orders → OrderMirror · products & stock ↔ Inventory · gift cards", last:"—", dep:"Vendor selection (Shopify / Woo / native)", note:"Order WS-2026-1147 (Péter Nagy) is a simulated mirror of this connection." },
+ { name:"Payment Provider (SimplePay, kept generic)", type:"payment_provider", status:"planned", sync:"Payment status → PaymentTransaction · refunds", last:"—", dep:"Contract + webshop choice" },
+ { name:"Billingo", type:"invoicing", status:"connected", sync:"Invoice issue / storno → InvoiceReference", last:"Today 07:45 · 3 invoices synced", dep:"—" },
+ { name:"Brevo", type:"marketing_automation", status:"connected", sync:"Contacts, marketing consent, journey events (onboarding reminder, recheck due)", last:"Today 06:00 · 214 contacts", dep:"—", note:"Péter Nagy entered 'Onboarding incomplete' journey last night." },
+ { name:"Embedded Forms / E-signature", type:"esignature", status:"connected", sync:"Intake forms → IntakeSubmission · signed consents → ConsentRecord", last:"Today 07:10 · 1 submission (Dóra Tóth — flagged for review)", dep:"—" },
+ { name:"BI Export", type:"BI", status:"planned", sync:"Nightly CSV/parquet export of orders, treatments, utilization, KPI", last:"—", dep:"Warehouse choice" },
+ { name:"Device / Lab APIs", type:"device_api", status:"later", sync:"Treatment parameters & measurement auto-import (InBody, VO2, HRV)", last:"—", dep:"Phase 2+" },
+ { name:"Medipredict", type:"lab_api", status:"later", sync:"Lab panels & longevity scores → CustomerMeasurement", last:"—", dep:"Partnership scope" }
+],
+
+revenueToday:{ total:187400, lines:[ ["Treatments (paid)", 98400], ["Diagnostics", 47000], ["Retail & food/drink", 22000], ["Gift cards sold", 20000] ], discountsGiven:12000, compCount:1 }
+};
+</script>
+<script>
+/* ============ helpers ============ */
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+const TONES={eligible:"ok",paid:"ok",active:"ok",available:"ok",connected:"ok",completed:"ok",signed:"ok",confirmed:"ok",on_track:"ok",issued:"ok",opted_in:"ok",eligible_to_book:"ok",
+pending:"warn",in_progress:"warn",pending_onboarding:"warn",pending_payment:"warn",review_needed:"warn",maintenance:"warn",behind:"warn",watch:"warn",requested:"warn",conditionally_eligible:"warn",low_stock:"warn",
+partially_used:"info",booked:"info",registered:"info",planned:"info",monitoring:"info",rescheduled:"info",
+in_use:"gold",in_treatment:"gold",checked_in:"gold",baseline:"gold",
+blocked:"danger",out_of_service:"danger",no_show:"danger",failed:"danger",cancelled:"danger",spoilage:"danger",expired:"danger",late_cancelled:"danger",
+complimentary:"purple",recheck:"purple",
+cleaning_turnover:"muted",not_checked:"muted",not_started:"muted",later:"muted",draft:"muted",unknown:"muted",opted_out:"muted",not_requested:"muted",lead:"muted",inactive:"muted",archived:"muted",off:"muted"};
+function pretty(s){return String(s).replace(/_/g," ")}
+function bd(status,label){const t=TONES[status]||"muted";return '<span class="badge b-'+t+'">'+esc(label||pretty(status))+'</span>'}
+function toast(msg,warn){const t=document.createElement("div");t.className="toast"+(warn?" warn":"");t.textContent=msg;$("toasts").appendChild(t);setTimeout(()=>t.remove(),4200)}
+function svc(id){return S.services.find(s=>s.id===id)}
+function cust(id){return S.customers[id]}
+function device(name){return S.devices.find(d=>d.name===name)}
+function room(name){return S.rooms.find(r=>r.name===name)}
+function go(screen,params){S.ui.screen=screen;S.ui.params=params||{};if(params&&params.tab)S.ui.custTab=params.tab;render();window.scrollTo({top:0})}
+function setMode(m){S.ui.mode=m;S.ui.screen=(m==="staff")?"dashboard":"home";S.ui.params={};render();window.scrollTo({top:0})}
+function setPortalCustomer(id){S.ui.portalCustomer=id;render()}
+function setCustTab(t){S.ui.custTab=t;render()}
+function setStaffRole(r){S.ui.staffRole=r;render()}
+function setCalView(v){S.ui.calView=v;render()}
+const ELIG_CATS=[["hbot","HBOT"],["ihht","IHHT"],["cryotherapy","Cryotherapy"],["red_light","Red Light"],["pemf","PEMF"],["lymphatic","Lymphatic"],["pelvic_floor","Pelvic Floor"],["diagnostics","Diagnostics"]];
+function onboardingBadge(c){return bd(c.onboarding.status)}
+function eligSummary(c){const v=Object.values(c.eligibility);if(v.includes("blocked"))return bd("blocked");if(v.includes("review_needed"))return bd("review_needed");if(v.every(x=>x==="not_checked"))return bd("not_checked");if(v.includes("conditionally_eligible"))return bd("conditionally_eligible");return bd("eligible")}
+function timeAdd(t,mins){const[h,m]=t.split(":").map(Number);const tot=h*60+m+mins;return String(Math.floor(tot/60)).padStart(2,"0")+":"+String(tot%60).padStart(2,"0")}
+
+const STAFF_NAV=[["dashboard","Dashboard","▦"],["customers","Customers","◉"],["calendar","Calendar","▤"],["checkin","Check-in","✓"],["treatments","Treatments","✚"],["services","Services & Protocols","❖"],["sales","Sales","₪"],["inventory","Inventory","▣"],["staffpage","Staff","♟"],["devices","Devices & Rooms","⚙"],["reports","Reports","∿"],["integrations","Integrations","⇄"]];
+const PORTAL_NAV=[["home","Home","⌂"],["book","Book","▤"],["protocol","My Protocol","❖"],["mymeasure","My Measurements","∿"],["mypackages","My Packages","▣"],["shop","Shop","₪"],["gifts","Gift Cards","✦"],["docs","Payments & Documents","≡"]];
+
+function render(){
+ const u=S.ui,staffOn=u.mode==="staff";
+ const nav=(staffOn?STAFF_NAV:PORTAL_NAV).map(([id,label,ic])=>'<button class="nav-item '+(u.screen===id?"on":"")+'" onclick="go(\''+id+'\')"><span class="ic">'+ic+'</span>'+label+'</button>').join("");
+ const portalAs=staffOn?"":'<div class="portal-as">Viewing as <select onchange="setPortalCustomer(this.value)">'+["anna","peter","dora","influ"].map(id=>'<option value="'+id+'" '+(u.portalCustomer===id?"selected":"")+'>'+cust(id).name+'</option>').join("")+'</select></div>';
+ $("app").innerHTML=
+ '<div class="topbar">'+
+   '<div class="logo"><span class="mark">AERUM</span><span class="sub">OS · The Longevity Center</span></div>'+
+   '<div class="mode-switch"><button class="'+(staffOn?"on":"")+'" onclick="setMode(\'staff\')">Staff / Admin</button><button class="'+(!staffOn?"on":"")+'" onclick="setMode(\'portal\')">Customer Portal</button></div>'+
+   '<span class="loc-chip">◆ Aerum Science Park · Wed 22 Jul 2026</span>'+
+   '<div class="spacer"></div>'+portalAs+
+   '<button class="top-btn gold" onclick="openFlows()">▶ Demo flows</button>'+
+ '</div>'+
+ '<div class="shell"><nav class="sidenav"><div class="nav-label">'+(staffOn?"Operations":"Your Aerum")+'</div>'+nav+'</nav><main class="main" id="main"></main></div>';
+ const fn=SCREENS[(staffOn?"s_":"p_")+u.screen]||(staffOn?SCREENS.s_dashboard:SCREENS.p_home);
+ $("main").innerHTML=fn()+'<div class="footer-note">Aerum OS v0.1 · clickable prototype · demo data only · no real integrations — an Aerum-custom Pabau alternative</div>';
+}
+
+const SCREENS={};
+
+/* ============ STAFF: Dashboard ============ */
+SCREENS.s_dashboard=function(){
+ const todays=S.bookings.filter(b=>b.status!=="cancelled");
+ const active=todays.filter(b=>["booked","confirmed","checked_in","in_treatment"].includes(b.status)).length;
+ const done=todays.filter(b=>b.status==="completed").length;
+ const devOk=S.devices.filter(d=>d.status==="available").length;
+ const lowStock=S.products.filter(p=>p.stock<p.min);
+ const peter=cust("peter"),dora=cust("dora");
+ const peterPending=peter.onboarding.status!=="completed";
+ const doraPending=!dora.flags[0].resolved;
+ let alerts="";
+ if(peterPending)alerts+='<div class="alert a-warn"><span class="a-ic">⚠</span><div><b>Paid but not yet eligible — Péter Nagy</b>Bought 1× HBOT online (paid, invoice issued) but safety onboarding is incomplete. He cannot be booked or treated yet.</div><button class="btn btn-sec btn-sm" onclick="go(\'customers\',{id:\'peter\',tab:\'onboarding\'})">Open profile</button></div>';
+ if(doraPending)alerts+='<div class="alert a-warn"><span class="a-ic">⚑</span><div><b>Medical review needed — Dóra Tóth</b>Intake flagged a contraindication. HBOT / IHHT / Cryotherapy are on hold until reviewed by Dr. Varga.</div><button class="btn btn-sec btn-sm" onclick="go(\'customers\',{id:\'dora\',tab:\'eligibility\'})">Review</button></div>';
+ alerts+='<div class="alert a-danger"><span class="a-ic">⚙</span><div><b>IHHT Station 1 — maintenance</b>Annual calibration by supplier. Blocked for booking, back Thu 23 Jul.</div><button class="btn btn-sec btn-sm" onclick="go(\'devices\')">Devices</button></div>';
+ alerts+='<div class="alert a-info"><span class="a-ic">▣</span><div><b>Low stock: '+lowStock.map(p=>p.name).join(", ")+'</b>Below minimum quantity — reorder or sync webshop stock.</div><button class="btn btn-sec btn-sm" onclick="go(\'inventory\')">Inventory</button></div>';
+ const apptRows=todays.slice().sort((a,b)=>a.start<b.start?-1:1).map(b=>{const s=svc(b.service),c=cust(b.customer);
+   return '<tr class="click" onclick="go(\'customers\',{id:\''+b.customer+'\',tab:\'bookings\'})"><td><b>'+b.start+'</b></td><td>'+esc(c.name)+'</td><td>'+esc(s.name)+'</td><td class="mini2">'+esc(b.staff)+'</td><td class="mini2">'+esc(b.room)+'</td><td>'+bd(b.status)+'</td></tr>'}).join("");
+ return '<div class="page-head"><div><h1>Good morning, Aerum Science Park</h1><div class="desc">Wednesday 22 July 2026 · '+active+' upcoming · '+done+' completed today</div></div><button class="btn btn-pri" onclick="openWizard()">＋ New booking</button></div>'
+ +'<div class="grid g4" style="margin-bottom:14px">'
+ +'<div class="kpi"><div class="k-label">Today’s appointments</div><div class="k-val">'+todays.length+'</div><div class="k-sub">'+done+' completed · '+active+' upcoming</div></div>'
+ +'<div class="kpi"><div class="k-label">Revenue today</div><div class="k-val">'+HUF(S.revenueToday.total)+'</div><div class="k-sub">'+HUF(S.revenueToday.discountsGiven)+' discounts · '+S.revenueToday.compCount+' complimentary</div></div>'
+ +'<div class="kpi"><div class="k-label">Needs attention</div><div class="k-val">'+((peterPending?1:0)+(doraPending?1:0))+'</div><div class="k-sub">'+(peterPending?"1 pending intake":"")+(peterPending&&doraPending?" · ":"")+(doraPending?"1 medical review":"")+'</div></div>'
+ +'<div class="kpi"><div class="k-label">Devices ready</div><div class="k-val">'+devOk+'/'+S.devices.length+'</div><div class="k-sub">Staff on shift: '+S.staff.filter(x=>x.onShift).length+'</div></div>'
+ +'</div>'
+ +'<div class="grid g32">'
+ +'<div><div class="section-t">Alerts</div>'+alerts
+ +'<div class="card" style="margin-top:14px"><div class="card-h"><h3>Today’s appointments</h3><span class="hint">click a row for the customer</span></div><table class="tbl"><thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Staff</th><th>Room</th><th>Status</th></tr></thead><tbody>'+apptRows+'</tbody></table></div></div>'
+ +'<div><div class="section-t">Device status</div><div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:9px">'
+ + S.devices.map(d=>'<div class="row"><span style="font-size:13px">'+esc(d.name)+'</span><span class="sp"></span>'+bd(d.status)+'</div>').join("")
+ +'</div></div>'
+ +'<div class="section-t">Package usage today</div><div class="card"><div class="card-b">'
+ +'<div class="row"><div class="avatar">AK</div><div><b style="font-size:13px">Anna Kovács</b><div class="mini">Cryotherapy 10 Bérlet</div></div><span class="sp"></span><b>'+(S.packages[0].total-S.packages[0].used)+' left</b></div>'
+ +'<div class="bar" style="margin-top:8px"><i style="width:'+(S.packages[0].used/S.packages[0].total*100)+'%"></i></div>'
+ +'<div class="mini" style="margin-top:6px">'+S.packages[0].used+' of '+S.packages[0].total+' used · expires '+S.packages[0].expires+'</div></div></div>'
+ +'<div class="section-t">Staff on shift</div><div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:8px">'
+ + S.staff.map(st=>'<div class="row"><span style="font-size:13px">'+esc(st.name)+'</span><span class="mini">'+esc(st.roleLabel)+'</span><span class="sp"></span>'+(st.onShift?bd("active",st.shift):bd("off","off today"))+'</div>').join("")
+ +'</div></div></div></div>';
+};
+
+/* ============ STAFF: Customers ============ */
+SCREENS.s_customers=function(){
+ const p=S.ui.params;
+ if(p.id)return customerDetail(p.id);
+ const rows=Object.values(S.customers).map(c=>{
+  const pkgs=S.packages.filter(k=>k.customer===c.id&&k.status==="active").length;
+  const protos=S.customerProtocols.filter(k=>k.customer===c.id&&k.status==="active").length;
+  return '<tr class="click" onclick="go(\'customers\',{id:\''+c.id+'\',tab:\'overview\'})">'
+  +'<td><div class="row"><div class="avatar">'+c.initials+'</div><div><b>'+esc(c.name)+'</b><div class="mini">'+esc(c.email)+'</div></div>'+(c.corporate?' <span class="badge b-info">corporate · phase 2</span>':'')+'</div></td>'
+  +'<td>'+bd(c.crmStatus)+'</td><td>'+onboardingBadge(c)+'</td><td>'+eligSummary(c)+'</td>'
+  +'<td class="mini2">'+(pkgs?pkgs+" package":"—")+(protos?" · "+protos+" protocol":"")+'</td>'
+  +'<td class="mini">'+esc(c.source)+'</td></tr>';}).join("");
+ return '<div class="page-head"><div><h1>Customers</h1><div class="desc">Every customer carries a commercial state and an operational eligibility state — both are always visible.</div></div><button class="btn btn-sec">＋ New customer</button></div>'
+ +'<div class="card"><table class="tbl"><thead><tr><th>Customer</th><th>CRM status</th><th>Onboarding</th><th>Eligibility</th><th>Packages / Protocols</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+};
+
+function custHeader(c){
+ return '<div class="page-head"><div class="row" style="gap:14px"><div class="avatar lg">'+c.initials+'</div><div><h1>'+esc(c.name)+'</h1>'
+ +'<div class="pill-row" style="margin-top:6px">'+bd(c.crmStatus,"CRM: "+pretty(c.crmStatus))+' '+bd(c.onboarding.status,"Onboarding: "+pretty(c.onboarding.status))+' '+eligSummary(c)+' '+bd(c.marketing,"Marketing: "+pretty(c.marketing))+'</div></div></div>'
+ +'<div class="row"><button class="btn btn-sec btn-sm" onclick="go(\'customers\')">← All customers</button><button class="btn btn-pri btn-sm" onclick="openWizard(\''+c.id+'\')">＋ Book treatment</button></div></div>';
+}
+
+function customerDetail(id){
+ const c=cust(id);if(!c)return SCREENS.s_customers();
+ const tabs=[["overview","Overview"],["onboarding","Onboarding"],["eligibility","Eligibility"],["packages","Packages & Protocols"],["measurements","Measurements"],["bookings","Bookings"],["orders","Orders & Payments"],["notes","Notes"]];
+ const tabBar='<div class="tabs">'+tabs.map(([t,l])=>'<button class="'+(S.ui.custTab===t?"on":"")+'" onclick="setCustTab(\''+t+'\')">'+l+'</button>').join("")+'</div>';
+ return custHeader(c)+tabBar+(CUST_TABS[S.ui.custTab]||CUST_TABS.overview)(c);
+}
+
+const CUST_TABS={};
+CUST_TABS.overview=function(c){
+ let alerts="";
+ if(c.id==="peter"&&c.onboarding.status!=="completed")alerts='<div class="alert a-warn"><span class="a-ic">⚠</span><div><b>Purchase completed — treatment blocked</b>HBOT session paid on 20 Jul via webshop, but safety onboarding is not finished. Booking and check-in stay blocked until intake + treatment terms are done.</div><button class="btn btn-sec btn-sm" onclick="setCustTab(\'onboarding\')">Onboarding</button></div>';
+ if(c.id==="dora"&&!c.flags[0].resolved)alerts='<div class="alert a-warn"><span class="a-ic">⚑</span><div><b>Contraindication flag — medical review needed</b>Pressure- and cold-based categories on hold. Front desk sees the instruction only; details are restricted to medical reviewers.</div><button class="btn btn-sec btn-sm" onclick="setCustTab(\'eligibility\')">Eligibility</button></div>';
+ const ords=S.orders.filter(o=>o.customer===c.id);
+ const latest=ords[0]?'<div class="card"><div class="card-h"><h3>Latest order — dual state</h3><span class="hint">core Aerum OS principle</span></div><div class="card-b">'
+   +'<div class="row" style="margin-bottom:10px"><b>'+esc(ords[0].item)+'</b><span class="mini">'+ords[0].extId+' · '+pretty(ords[0].source)+'</span></div>'
+   +'<div class="grid g2"><div style="background:var(--bg2);border-radius:10px;padding:10px 12px"><div class="tag">Commercial state</div><div style="margin-top:6px">'+bd(ords[0].commercial)+'</div><div class="mini" style="margin-top:5px">'+HUF(ords[0].gross)+' · '+pretty(ords[0].payMethod)+'</div></div>'
+   +'<div style="background:var(--bg2);border-radius:10px;padding:10px 12px"><div class="tag">Operational state</div><div style="margin-top:6px">'+bd(ords[0].operational)+'</div><div class="mini" style="margin-top:5px">'+(ords[0].operational==="pending_onboarding"?"blocked from booking until onboarding done":"see bookings & usage")+'</div></div></div>'
+   +'</div></div>':"";
+ return alerts+'<div class="grid g2">'
+ +'<div class="card"><div class="card-h"><h3>Profile</h3></div><div class="card-b"><dl class="dl">'
+ +'<dt>Email</dt><dd>'+esc(c.email)+'</dd><dt>Phone</dt><dd>'+esc(c.phone)+'</dd><dt>Date of birth</dt><dd>'+c.dob+'</dd><dt>Customer type</dt><dd>'+pretty(c.type)+'</dd><dt>Lead source</dt><dd>'+esc(c.source)+'</dd><dt>Customer since</dt><dd>'+c.created+'</dd><dt>Home location</dt><dd>Aerum Science Park</dd></dl></div></div>'
+ +latest+'</div>';
+};
+
+</script>
+<script>
+/* ============ Customer tabs (cont.) ============ */
+CUST_TABS.onboarding=function(c){
+ const o=c.onboarding;
+ const consents=[["Data processing consent","consentData"],["General treatment & responsibility terms","consentTerms"],["Marketing consent (separate)","consentMarketing"]];
+ const rows=consents.map(([l,k])=>'<div class="check-row"><div class="ci '+(o[k]==="signed"?"pass":"warn")+'">'+(o[k]==="signed"?"✓":"…")+'</div><div style="flex:1"><b style="font-size:13px">'+l+'</b><div class="mini">ConsentRecord · v2.1 · e-signature provider'+(o[k]==="signed"?" · signed":"")+'</div></div>'+bd(o[k])+'</div>').join("");
+ const intakeTone=o.intake==="completed"?"pass":(o.intake==="review_needed"?"warn":"fail");
+ let action="";
+ if(c.id==="peter"&&o.status!=="completed")action='<div class="alert a-info" style="margin-top:12px"><span class="a-ic">✉</span><div><b>Nudge available</b>Brevo journey “Onboarding incomplete” is running. You can resend the onboarding link, or the customer can finish in the portal (see Demo flows → Flow 2).</div><button class="btn btn-sec btn-sm" onclick="toast(\'Onboarding link re-sent via Brevo (simulated)\')">Resend link</button></div>';
+ if(c.id==="dora"&&o.intake==="review_needed")action='<div class="alert a-warn" style="margin-top:12px"><span class="a-ic">⚑</span><div><b>Intake requires medical review</b>Submission 18 Jul auto-flagged by contraindication screening. Assigned to Dr. Eszter Varga.</div><button class="btn btn-sec btn-sm" onclick="setCustTab(\'eligibility\')">Open review</button></div>';
+ return '<div class="grid g2"><div class="card"><div class="card-h"><h3>Consents</h3><span class="hint">ConsentRecord</span></div><div class="card-b">'+rows+'</div></div>'
+ +'<div class="card"><div class="card-h"><h3>Health intake</h3><span class="hint">IntakeSubmission · embedded form provider</span></div><div class="card-b">'
+ +'<div class="check-row"><div class="ci '+intakeTone+'">'+(o.intake==="completed"?"✓":o.intake==="review_needed"?"!":"✗")+'</div><div style="flex:1"><b style="font-size:13px">Health questionnaire & contraindication screening</b><div class="mini">'+(o.intakeDate?("submitted "+o.intakeDate):"not submitted")+' · form v3.0</div></div>'+bd(o.intake)+'</div>'
+ +'<hr class="hr"><div class="tag">Onboarding status</div><div style="margin-top:6px">'+bd(o.status)+'</div>'
+ +'<div class="mini" style="margin-top:8px">Rule: safety onboarding must be <b>completed</b> before the first treatment can be booked or executed — purchases are allowed at any time.</div>'
+ +'</div></div></div>'+action;
+};
+
+CUST_TABS.eligibility=function(c){
+ const role=S.ui.staffRole;
+ const grid=ELIG_CATS.map(([k,l])=>'<div style="background:var(--bg2);border-radius:10px;padding:10px 12px"><div class="tag">'+l+'</div><div style="margin-top:6px">'+bd(c.eligibility[k])+'</div></div>').join("");
+ let flagCard="";
+ if(c.flags.length){
+  const f=c.flags[0];
+  flagCard='<div class="card" style="margin-top:14px"><div class="card-h"><h3>Contraindication flag</h3><div class="role-toggle"><button class="'+(role==="front_desk"?"on":"")+'" onclick="setStaffRole(\'front_desk\')">Front desk view</button><button class="'+(role==="medical"?"on":"")+'" onclick="setStaffRole(\'medical\')">Medical reviewer view</button></div></div><div class="card-b">'
+  +'<div class="row" style="margin-bottom:8px">'+bd(f.severity)+'<span class="mini">category: '+esc(f.category)+' · source: '+pretty(f.source)+' · '+f.created+'</span>'+(f.resolved?bd("completed","resolved"):"")+'</div>'
+  +(role==="front_desk"
+    ?'<div class="alert a-warn" style="margin:0"><span class="a-ic">⚑</span><div><b>Instruction for front desk</b>'+esc(f.frontDeskText)+'<div class="mini" style="margin-top:6px">Health details are not shown at this permission level.</div></div></div>'
+    :'<div class="alert a-info" style="margin:0"><span class="a-ic">☤</span><div><b>Medical detail (restricted)</b>'+esc(f.medicalText)+'</div></div>'
+     +(!f.resolved?'<div class="row" style="margin-top:12px"><button class="btn btn-pri btn-sm" onclick="resolveDora(\'conditional\')">Approve as conditionally eligible</button><button class="btn btn-danger btn-sm" onclick="resolveDora(\'blocked\')">Block categories</button><span class="mini">Decision is recorded with reviewer + timestamp</span></div>'
+       :'<div class="mini" style="margin-top:10px">Resolved by Dr. Eszter Varga · today</div>'))
+  +'</div></div>';
+ }
+ return '<div class="card"><div class="card-h"><h3>Eligibility by service category</h3><span class="hint">EligibilityStatus · last checked '+(c.onboarding.intakeDate||"—")+'</span></div><div class="card-b"><div class="grid g4">'+grid+'</div>'
+ +'<div class="mini" style="margin-top:10px">States: not checked → eligible / conditionally eligible / review needed / blocked. Booking and check-in read this in real time.</div></div></div>'+flagCard;
+};
+
+CUST_TABS.packages=function(c){
+ const pkgs=S.packages.filter(k=>k.customer===c.id);
+ const protos=S.customerProtocols.filter(k=>k.customer===c.id);
+ let html="";
+ if(!pkgs.length&&!protos.length)html='<div class="card"><div class="card-b mini2">No packages or protocols yet.'+(c.id==="peter"?" Péter holds a paid single HBOT entitlement (order WS-2026-1147) — see Orders & Payments.":"")+'</div></div>';
+ html+=pkgs.map(p=>{
+  const left=p.total-p.used;
+  return '<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>'+esc(p.name)+'</h3>'+bd(p.status)+'</div><div class="card-b">'
+  +'<div class="row"><div style="flex:1"><div class="bar"><i style="width:'+(p.used/p.total*100)+'%"></i></div><div class="mini" style="margin-top:6px">'+p.used+' used · <b>'+left+' remaining</b> · expires '+p.expires+'</div></div>'
+  +'<div style="text-align:right"><div class="meas-big">'+left+'</div><div class="mini">sessions left</div></div></div>'
+  +'<div class="pill-row" style="margin-top:10px">'+bd("active","session_based")+(p.crossLocation?bd("connected","cross-location enabled"):bd("off","home location only"))+bd("paid",HUF(p.price))+'</div>'
+  +'<div class="section-t">Usage history (PackageUsage)</div><table class="tbl"><thead><tr><th>Date</th><th>Service</th><th>Location</th><th class="num">Deducted</th></tr></thead><tbody>'
+  +p.usage.map(u=>'<tr><td>'+u.date+'</td><td>'+esc(u.service)+'</td><td class="mini2">'+esc(u.loc)+'</td><td class="num">−1</td></tr>').join("")
+  +'</tbody></table></div></div>';}).join("");
+ html+=protos.map(pr=>{
+  const totDone=pr.steps.reduce((a,s)=>a+s.done,0),tot=pr.steps.reduce((a,s)=>a+s.total,0);
+  return '<div class="card"><div class="card-h"><h3>Protocol — '+esc(pr.template)+'</h3>'+bd(pr.status)+'</div><div class="card-b">'
+  +'<div class="mini2" style="margin-bottom:8px">'+esc(S.protocolTemplates.find(t=>t.name===pr.template).goal)+'</div>'
+  +'<div class="row"><div style="flex:1"><div class="bar gold"><i style="width:'+(totDone/tot*100)+'%"></i></div><div class="mini" style="margin-top:6px">'+totDone+' of '+tot+' sessions · started '+pr.start+' · target end '+pr.targetEnd+'</div></div></div>'
+  +'<div class="pill-row" style="margin-top:10px">'+bd("baseline","baseline done "+pr.baselineDone)+bd("recheck","recheck due "+pr.recheckDue)+(pr.customized?bd("conditionally_eligible","customized"):"")+'</div>'
+  +(pr.customized?'<div class="mini" style="margin-top:8px">Customization: '+esc(pr.customNote)+' — assigned by '+esc(pr.assignedBy)+'</div>':"")
+  +'<div class="section-t">Steps</div>'+pr.steps.map(s=>'<div class="proto-step"><div class="step-dot '+(s.done>=s.total?"sd-done":s.done>0?"sd-cur":"sd-todo")+'">'+(s.done>=s.total?"✓":s.done)+'</div><div style="flex:1"><b style="font-size:13px">'+esc(s.svc)+'</b><div class="mini">'+s.done+' / '+s.total+(s.note?" · "+esc(s.note):"")+'</div></div><div style="width:110px"><div class="bar"><i style="width:'+(s.done/s.total*100)+'%"></i></div></div></div>').join("")
+  +'</div></div>';}).join("");
+ return html;
+};
+
+CUST_TABS.measurements=function(c){
+ const ms=S.measurements[c.id];
+ if(!ms)return '<div class="card"><div class="card-b mini2">No measurements recorded yet. Baseline is captured with the first diagnostic visit.</div></div>';
+ return '<div class="grid g2">'+ms.map(m=>{
+  const first=m.series[0],last=m.series[m.series.length-1];
+  const delta=+(last.v-first.v).toFixed(1);
+  const good=(m.goodDir==="up"&&delta>=0)||(m.goodDir==="down"&&delta<=0);
+  const max=Math.max(...m.series.map(x=>x.v)),min=Math.min(...m.series.map(x=>x.v));
+  const spark='<div class="spark">'+m.series.map((x,i)=>{const h=max===min?60:20+((x.v-min)/(max-min))*80;return '<i style="height:'+h+'%" class="'+(i===m.series.length-1?"hi":"")+'" title="'+x.d+': '+x.v+'"></i>'}).join("")+'</div>';
+  return '<div class="card"><div class="card-h"><h3>'+esc(m.type)+'</h3>'+bd(m.role==="monitoring"?"monitoring":"recheck",m.role)+'</div><div class="card-b">'
+  +'<div class="row"><div><span class="meas-big">'+last.v+'</span> <span class="mini">'+m.unit+'</span><div class="'+(good?"delta-up":"delta-down")+'">'+(delta>0?"+":"")+delta+' vs baseline ('+first.v+')</div></div><div class="sp"></div><div style="width:130px">'+spark+'</div></div>'
+  +'<div class="mini" style="margin-top:8px">baseline '+first.d+' → latest '+last.d+(m.staffNote?'<br><b>Staff note:</b> '+esc(m.staffNote):"")+'</div>'
+  +'</div></div>';}).join("")+'</div>';
+};
+
+CUST_TABS.bookings=function(c){
+ const bs=S.bookings.filter(b=>b.customer===c.id);
+ if(!bs.length)return '<div class="card"><div class="card-b mini2">No bookings.'+(c.id==="peter"?" Booking is blocked until safety onboarding completes.":"")+'</div></div>';
+ return '<div class="card"><table class="tbl"><thead><tr><th>Time</th><th>Service</th><th>Staff</th><th>Room / Device</th><th>Entitlement</th><th>Status</th></tr></thead><tbody>'
+ +bs.map(b=>{const s=svc(b.service);return '<tr><td><b>'+b.start+'</b><div class="mini">today</div></td><td>'+esc(s.name)+'</td><td class="mini2">'+esc(b.staff)+'</td><td class="mini2">'+esc(b.room)+(b.device?'<div class="mini">'+esc(b.device)+'</div>':"")+'</td><td class="mini2">'+esc(b.entitlement)+'</td><td>'+bd(b.status)+(b.warn?'<div class="mini" style="color:var(--warn);max-width:180px;white-space:normal;margin-top:4px">⚠ '+esc(b.warn)+'</div>':"")+'</td></tr>'}).join("")
+ +'</tbody></table></div>';
+};
+
+CUST_TABS.orders=function(c){
+ const os=S.orders.filter(o=>o.customer===c.id);
+ if(!os.length)return '<div class="card"><div class="card-b mini2">No orders.</div></div>';
+ return os.map(o=>'<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>'+esc(o.item)+'</h3><span class="hint">'+o.extId+' · '+o.created+' · '+pretty(o.source)+'</span></div><div class="card-b">'
+ +'<div class="grid g3">'
+ +'<div style="background:var(--bg2);border-radius:10px;padding:10px 12px"><div class="tag">Commercial</div><div style="margin-top:6px">'+bd(o.commercial)+'</div><div class="mini" style="margin-top:5px">'+(o.list!==o.gross?'<span class="strike">'+HUF(o.list)+'</span> ':"")+HUF(o.gross)+' · '+pretty(o.payMethod)+'</div></div>'
+ +'<div style="background:var(--bg2);border-radius:10px;padding:10px 12px"><div class="tag">Operational</div><div style="margin-top:6px">'+bd(o.operational)+'</div></div>'
+ +'<div style="background:var(--bg2);border-radius:10px;padding:10px 12px"><div class="tag">Invoice (Billingo)</div><div style="margin-top:6px">'+bd(o.invoice.status)+'</div><div class="mini" style="margin-top:5px">'+o.invoice.number+'</div></div></div>'
+ +(o.discount?'<div class="alert a-info" style="margin-top:12px;margin-bottom:0"><span class="a-ic">✦</span><div><b>Discount record</b>'+pretty(o.discount.type)+' · '+o.discount.value+' · created by '+esc(o.discount.by)+'<div class="mini" style="margin-top:4px">Note (mandatory for this type): “'+esc(o.discount.note)+'”</div></div></div>':"")
+ +'</div></div>').join("");
+};
+
+CUST_TABS.notes=function(c){
+ return '<div class="card"><div class="card-h"><h3>Internal notes</h3></div><div class="card-b"><div class="mini2" style="white-space:pre-wrap">'+(esc(c.notes)||"—")+'</div><hr class="hr"><textarea class="inp" rows="3" placeholder="Add a note… (prototype)"></textarea><div style="margin-top:10px;text-align:right"><button class="btn btn-sec btn-sm" onclick="toast(\'Note saved (simulated)\')">Save note</button></div></div></div>';
+};
+
+/* ============ STAFF: Calendar ============ */
+SCREENS.s_calendar=function(){
+ const view=S.ui.calView;
+ const H0=8,H1=17,PX=60;
+ let lanes;
+ if(view==="devices")lanes=S.devices.filter(d=>["hbot","ihht","cryotherapy","red_light","pemf","lymphatic","pelvic_floor"].includes(d.type)||d.name.includes("VO2")).map(d=>({key:d.name,sub:d.room,dev:d}));
+ else if(view==="rooms")lanes=S.rooms.filter(r=>r.type!=="lounge").map(r=>({key:r.name,sub:pretty(r.type)}));
+ else lanes=S.staff.filter(s=>s.onShift&&s.role!=="front_desk").map(s=>({key:s.name,sub:s.roleLabel}));
+ const laneMatch=(b,l)=>{if(view==="devices")return b.device===l.key||(b.service==="vo2"&&l.key==="VO2/RMR System 1");if(view==="rooms")return b.room===l.key;return b.staff===l.key};
+ const timecol=[];for(let h=H0;h<H1;h++)timecol.push('<div style="height:'+PX+'px" class="timecol">'+String(h).padStart(2,"0")+':00</div>');
+ const laneHtml=lanes.map(l=>{
+  let evts="";
+  if(view==="devices"&&l.dev&&l.dev.status==="maintenance")evts+='<div class="evt maint" style="top:0;height:'+((H1-H0)*PX)+'px"><b>Maintenance</b>'+esc(l.dev.maintNote||"")+'</div>';
+  S.bookings.forEach(b=>{if(b.status==="cancelled"||!laneMatch(b,l))return;const s=svc(b.service);
+   const[h,m]=b.start.split(":").map(Number);const top=((h-H0)*60+m)*(PX/60);const hgt=b.dur*(PX/60);
+   const cls=b.status==="completed"?"e-mut":b.status==="in_treatment"?"e-gold":b.status==="checked_in"?"e-gold":b.warn?"e-warn":b.status==="confirmed"?"e-ok":"e-info";
+   evts+='<div class="evt '+cls+'" style="top:'+top+'px;height:'+Math.max(hgt,26)+'px" title="'+esc(cust(b.customer).name)+' — '+esc(s.name)+'" onclick="go(\'customers\',{id:\''+b.customer+'\',tab:\'bookings\'})"><b>'+b.start+' '+esc(cust(b.customer).name)+'</b>'+esc(s.name)+' · '+bd(b.status)+'</div>';
+   evts+='<div class="evt turnover" style="top:'+(top+hgt)+'px;height:'+Math.max(b.turn*(PX/60),14)+'px">turnover '+b.turn+"'</div>";
+  });
+  return '<div><div class="lane-h">'+esc(l.key)+'<div class="mini">'+esc(l.sub)+'</div></div><div class="lane" style="height:'+((H1-H0)*PX)+'px">'+evts+'</div></div>';
+ }).join("");
+ return '<div class="page-head"><div><h1>Calendar</h1><div class="desc">Resource-aware day view — a booking holds customer, staff, device, room and turnover time together.</div></div>'
+ +'<div class="row"><div class="role-toggle"><button class="'+(view==="devices"?"on":"")+'" onclick="setCalView(\'devices\')">Devices</button><button class="'+(view==="rooms"?"on":"")+'" onclick="setCalView(\'rooms\')">Rooms</button><button class="'+(view==="staffv"?"on":"")+'" onclick="setCalView(\'staffv\')">Staff</button></div>'
+ +'<button class="btn btn-pri" onclick="openWizard()">＋ New booking</button></div></div>'
+ +'<div class="card cal-wrap"><div class="cal" style="grid-template-columns:52px repeat('+lanes.length+',minmax(150px,1fr))">'
+ +'<div><div class="lane-h" style="border-left:none">&nbsp;</div><div>'+timecol.join("")+'</div></div>'+laneHtml+'</div></div>'
+ +'<div class="mini" style="margin-top:10px">Striped block = maintenance window (IHHT Station 1). Hatched strip under each booking = mandatory turnover/cleaning time.</div>';
+};
+
+</script>
+<script>
+/* ============ Booking wizard (resource-aware) ============ */
+function openWizard(custId,svcId){S.ui.wizard={customer:custId||"anna",service:svcId||"cryo",time:"16:00"};renderWizard();openModal()}
+function wizSet(k,v){S.ui.wizard[k]=v;renderWizard()}
+function wizardChecks(w){
+ const c=cust(w.customer),s=svc(w.service);
+ const checks=[];
+ const elig=c.eligibility[s.cat];
+ checks.push({label:"Customer eligible for "+s.name,state:elig==="eligible"?"pass":elig==="conditionally_eligible"?"warn":"fail",detail:"EligibilityStatus: "+pretty(elig)+(elig==="not_checked"?" — safety onboarding not completed":elig==="review_needed"?" — contraindication under medical review":"")});
+ const ob=c.onboarding.status==="completed";
+ checks.push({label:"Consents signed & intake completed",state:ob?"pass":"fail",detail:ob?"ConsentRecord + IntakeSubmission complete":"Onboarding status: "+pretty(c.onboarding.status)});
+ let ent={state:"warn",detail:"No package/order found — pay after treatment (allowed for individual services)"};
+ const pkg=S.packages.find(p=>p.customer===c.id&&p.status==="active"&&s.id==="cryo");
+ const ord=S.orders.find(o=>o.customer===c.id&&o.commercial==="paid"&&o.item.toLowerCase().includes(s.name.toLowerCase().split(" ")[0]));
+ if(pkg&&pkg.total-pkg.used>0)ent={state:"pass",detail:"Bérlet: "+pkg.name+" — "+(pkg.total-pkg.used)+" sessions left"};
+ else if(ord)ent={state:"pass",detail:"Paid order "+ord.extId+" ("+pretty(ord.source)+")"};
+ checks.push({label:"Entitlement or payment",state:ent.state,detail:ent.detail});
+ const dev=s.device?device(s.device):null;
+ checks.push({label:"Device available — "+(s.device||"no device needed"),state:!s.device?"pass":dev.status==="available"?"pass":"fail",detail:!s.device?"Service requires no device":"Device status: "+pretty(dev.status)+(dev.maintNote?" — "+dev.maintNote:"")});
+ const rm=room(s.room);
+ checks.push({label:"Room available — "+s.room,state:rm.status==="available"?"pass":"fail",detail:"Room status: "+pretty(rm.status)});
+ const compStaff=S.staff.filter(st=>st.onShift&&(st.comps.includes(s.cat)||(s.cat==="diagnostics"&&st.comps.includes("diagnostics"))));
+ checks.push({label:"Competent staff on shift",state:compStaff.length?"pass":"fail",detail:compStaff.length?compStaff.map(x=>x.name).join(", "):"No approved competency on shift (Competency records)"});
+ checks.push({label:"Turnover time free ("+s.turn+" min after)",state:"pass",detail:"Slot "+w.time+"–"+timeAdd(w.time,s.dur)+" + turnover until "+timeAdd(w.time,s.dur+s.turn)});
+ checks.push({label:"Service available at location",state:"pass",detail:"Aerum Science Park"});
+ return {checks,ok:!checks.some(x=>x.state==="fail"),staffPick:compStaff[0]};
+}
+function renderWizard(){
+ const w=S.ui.wizard;const s=svc(w.service);
+ const res=wizardChecks(w);
+ const rows=res.checks.map(ch=>'<div class="check-row"><div class="ci '+ch.state+'">'+(ch.state==="pass"?"✓":ch.state==="warn"?"!":"✗")+'</div><div style="flex:1"><b style="font-size:12.5px">'+esc(ch.label)+'</b><div class="mini">'+esc(ch.detail)+'</div></div></div>').join("");
+ $("modal").innerHTML='<div class="m-card"><div class="m-head"><h3>New booking — validation runs live</h3><button class="x-btn" onclick="closeModal()">✕</button></div><div class="m-body">'
+ +'<div class="grid g3" style="margin-bottom:14px">'
+ +'<div><label class="lbl">Customer</label><select class="inp" onchange="wizSet(\'customer\',this.value)">'+Object.values(S.customers).map(c=>'<option value="'+c.id+'" '+(w.customer===c.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></div>'
+ +'<div><label class="lbl">Service</label><select class="inp" onchange="wizSet(\'service\',this.value)">'+S.services.map(x=>'<option value="'+x.id+'" '+(w.service===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select></div>'
+ +'<div><label class="lbl">Time (today)</label><select class="inp" onchange="wizSet(\'time\',this.value)">'+["10:00","11:00","14:00","16:00","17:00"].map(t=>'<option '+(w.time===t?"selected":"")+'>'+t+'</option>').join("")+'</select></div></div>'
+ +'<div class="card" style="box-shadow:none"><div class="card-h"><h3>Booking requirements</h3>'+(res.ok?bd("eligible","all checks pass"):bd("blocked","cannot book"))+'</div><div class="card-b">'+rows+'</div></div>'
+ +'</div><div class="m-foot"><button class="btn btn-sec" onclick="closeModal()">Cancel</button><button class="btn btn-pri" '+(res.ok?"":"disabled")+' onclick="createBooking()">Create booking</button></div></div>';
+}
+function createBooking(){
+ const w=S.ui.wizard,s=svc(w.service),res=wizardChecks(w);
+ if(!res.ok)return;
+ S.bookings.push({id:"b"+(S.bookings.length+1+Math.floor(Math.random()*999)),customer:w.customer,service:s.id,start:w.time,dur:s.dur,turn:s.turn,staff:res.staffPick?res.staffPick.name:"—",device:s.device,room:s.room,status:"booked",entitlement:res.checks[2].detail});
+ closeModal();toast("Booking created — "+cust(w.customer).name+" · "+s.name+" · "+w.time);go("calendar");
+}
+function openModal(){$("modal").classList.add("open")}
+function closeModal(){$("modal").classList.remove("open");$("modal").innerHTML=""}
+
+/* ============ STAFF: Check-in ============ */
+function toggleCheckin(id){S.ui.checkinExpanded=S.ui.checkinExpanded===id?null:id;render()}
+function checkinChecks(b){
+ const c=cust(b.customer),s=svc(b.service);
+ const out=[];
+ out.push({l:"Identity confirmed",st:"pass",d:c.name+" · "+c.phone});
+ out.push({l:"Booking status",st:["booked","confirmed"].includes(b.status)?"pass":b.status==="checked_in"||b.status==="in_treatment"?"pass":"warn",d:pretty(b.status)});
+ out.push({l:"Payment / package entitlement",st:"pass",d:b.entitlement});
+ out.push({l:"Intake & consents",st:c.onboarding.status==="completed"?"pass":"fail",d:"Onboarding: "+pretty(c.onboarding.status)});
+ const elig=c.eligibility[s.cat];
+ out.push({l:"Eligibility — "+s.name,st:elig==="eligible"?"pass":elig==="conditionally_eligible"?"warn":"fail",d:pretty(elig)});
+ if(c.flags.length&&!c.flags[0].resolved)out.push({l:"Contraindication warning",st:s.cat==="red_light"?"warn":"fail",d:"Flag on file — "+(s.cat==="red_light"?"this category is cleared, proceed with note":"category on hold")});
+ out.push({l:"Room / device / staff assigned",st:"pass",d:b.room+(b.device?" · "+b.device:"")+" · "+b.staff});
+ return out;
+}
+SCREENS.s_checkin=function(){
+ const arrivals=S.bookings.filter(b=>b.status!=="cancelled").sort((a,b)=>a.start<b.start?-1:1);
+ const cards=arrivals.map(b=>{
+  const c=cust(b.customer),s=svc(b.service);const open=S.ui.checkinExpanded===b.id;
+  const checks=checkinChecks(b);const ok=!checks.some(x=>x.st==="fail");
+  let actions="";
+  if(b.status==="booked"||b.status==="confirmed")actions='<button class="btn btn-pri btn-sm" '+(ok?"":"disabled")+' onclick="event.stopPropagation();doCheckin(\''+b.id+'\')">Check in</button>';
+  else if(b.status==="checked_in")actions='<button class="btn btn-gold btn-sm" onclick="event.stopPropagation();startTreatment(\''+b.id+'\')">▶ Start treatment</button>';
+  else if(b.status==="in_treatment")actions='<button class="btn btn-pri btn-sm" onclick="event.stopPropagation();completeTreatment(\''+b.id+'\')">✓ Complete treatment</button>';
+  else actions=bd(b.status);
+  return '<div class="card" style="margin-bottom:12px"><div class="card-h" style="cursor:pointer" onclick="toggleCheckin(\''+b.id+'\')"><div class="row"><b>'+b.start+'</b><div class="avatar" style="width:30px;height:30px;font-size:11px">'+c.initials+'</div><div><b style="font-size:13.5px">'+esc(c.name)+'</b><div class="mini">'+esc(s.name)+' · '+esc(b.staff)+' · '+esc(b.room)+'</div></div></div><div class="row">'+bd(b.status)+actions+'<span class="mini">'+(open?"▲":"▼")+'</span></div></div>'
+  +(open?'<div class="card-b">'+checks.map(ch=>'<div class="check-row"><div class="ci '+ch.st+'">'+(ch.st==="pass"?"✓":ch.st==="warn"?"!":"✗")+'</div><div style="flex:1"><b style="font-size:12.5px">'+esc(ch.l)+'</b><div class="mini">'+esc(ch.d)+'</div></div></div>').join("")+'</div>':"")
+  +'</div>';}).join("");
+ return '<div class="page-head"><div><h1>Check-in</h1><div class="desc">Today’s arrivals — check-in validates identity, entitlement, intake, eligibility and resources before treatment can start.</div></div></div>'
+ +'<div class="alert a-warn"><span class="a-ic">🚫</span><div><b>Walk-in lookup: Péter Nagy</b>Has a <b>paid</b> HBOT order (WS-2026-1147) but onboarding is incomplete → check-in refused. Offer the tablet to finish onboarding, or he can do it in the portal.</div><button class="btn btn-sec btn-sm" onclick="go(\'customers\',{id:\'peter\',tab:\'onboarding\'})">Open profile</button></div>'
+ +cards;
+};
+function doCheckin(id){const b=S.bookings.find(x=>x.id===id);b.status="checked_in";S.ui.checkinExpanded=id;toast(cust(b.customer).name+" checked in");render()}
+function startTreatment(id){const b=S.bookings.find(x=>x.id===id);b.status="in_treatment";
+ if(b.device){const d=device(b.device);if(d)d.status="in_use"}
+ const r=room(b.room);if(r)r.status="in_use";
+ toast("Treatment started — "+svc(b.service).name+" · "+b.room+" set to in use");render()}
+function completeTreatment(id){const b=S.bookings.find(x=>x.id===id);b.status="completed";
+ const s=svc(b.service),c=cust(b.customer);
+ if(b.device){const d=device(b.device);if(d)d.status="cleaning_turnover"}
+ const r=room(b.room);if(r)r.status="cleaning";
+ let deductMsg="";
+ if(b.pkg){const p=S.packages.find(x=>x.id===b.pkg);if(p&&p.used<p.total){p.used++;p.usage.push({date:TODAY,service:s.name,loc:"Aerum Science Park"});deductMsg=" · bérlet −1 ("+(p.total-p.used)+" left)";
+  const proto=S.customerProtocols.find(x=>x.customer===b.customer&&x.status==="active");
+  if(proto){const st=proto.steps.find(x=>x.svc===s.name);if(st&&st.done<st.total)st.done++;}
+ }}
+ S.treatmentLogs.unshift({id:"tl"+Date.now(),time:timeAdd(b.start,b.dur),customer:c.name,service:s.name,staff:b.staff,note:"Completed. Params recorded (TreatmentParameter). No incident."+(deductMsg?deductMsg:""),incident:false});
+ toast("Treatment completed"+deductMsg+" · device → cleaning/turnover");
+ setTimeout(()=>{if(b.device){const d=device(b.device);if(d&&d.status==="cleaning_turnover")d.status="available"}const r2=room(b.room);if(r2&&r2.status==="cleaning")r2.status="available";toast("Turnover finished — "+(b.device||b.room)+" available again");if(document.body)render()},9000);
+ render();
+}
+
+/* ============ STAFF: Treatments ============ */
+SCREENS.s_treatments=function(){
+ const act=S.bookings.filter(b=>b.status==="in_treatment");
+ const done=S.bookings.filter(b=>b.status==="completed");
+ return '<div class="page-head"><div><h1>Treatments</h1><div class="desc">Active treatments, execution logs and incidents (TreatmentEvent · TreatmentLog · TreatmentParameter).</div></div></div>'
+ +'<div class="grid g2">'
+ +'<div class="card"><div class="card-h"><h3>Active now</h3></div><div class="card-b">'
+ +(act.length?act.map(b=>'<div class="row" style="margin-bottom:8px"><span class="badge b-gold">in treatment</span><b>'+esc(cust(b.customer).name)+'</b><span class="mini2">'+esc(svc(b.service).name)+' · '+esc(b.room)+' · '+esc(b.staff)+'</span><span class="sp"></span><button class="btn btn-pri btn-sm" onclick="completeTreatment(\''+b.id+'\')">Complete</button></div>').join(""):'<div class="mini2">No active treatment. Start one from Check-in.</div>')
+ +'</div></div>'
+ +'<div class="card"><div class="card-h"><h3>Completed today</h3></div><div class="card-b">'
+ +(done.length?done.map(b=>'<div class="row" style="margin-bottom:8px">'+bd("completed")+'<b>'+esc(cust(b.customer).name)+'</b><span class="mini2">'+esc(svc(b.service).name)+'</span></div>').join(""):'<div class="mini2">—</div>')
+ +'</div></div></div>'
+ +'<div class="card" style="margin-top:14px"><div class="card-h"><h3>Treatment log</h3><span class="hint">newest first</span></div><table class="tbl"><thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Staff</th><th>Log entry</th><th>Incident</th></tr></thead><tbody>'
+ +S.treatmentLogs.map(t=>'<tr><td><b>'+t.time+'</b></td><td>'+esc(t.customer)+'</td><td>'+esc(t.service)+'</td><td class="mini2">'+esc(t.staff)+'</td><td class="mini2" style="max-width:340px">'+esc(t.note)+'</td><td>'+(t.incident?bd("blocked","incident"):bd("completed","none"))+'</td></tr>').join("")
+ +'</tbody></table></div>';
+};
+
+/* ============ STAFF: Services & Protocols ============ */
+SCREENS.s_services=function(){
+ return '<div class="page-head"><div><h1>Services & Protocols</h1><div class="desc">Service catalog, package templates and the protocol builder — protocols are complex packages with sequence, frequency and rechecks.</div></div></div>'
+ +'<div class="card"><div class="card-h"><h3>Service catalog</h3><span class="hint">Service + Price</span></div><table class="tbl"><thead><tr><th>Service</th><th>Category</th><th>Duration</th><th>Turnover</th><th class="num">List price</th><th>Requires</th></tr></thead><tbody>'
+ +S.services.map(s=>'<tr><td><b>'+esc(s.name)+'</b><div class="mini">'+esc(s.desc)+'</div></td><td>'+bd("booked",pretty(s.cat))+'</td><td>'+s.dur+' min</td><td class="mini2">'+s.turn+' min</td><td class="num">'+HUF(s.price)+'</td><td class="mini">'+(s.requiresIntake?"intake · ":"")+(s.device?"device · ":"")+'room · staff</td></tr>').join("")
+ +'</tbody></table></div>'
+ +'<div class="section-t">Package templates (bérletek)</div><div class="grid g2">'
+ +S.packageTemplates.map(t=>'<div class="card"><div class="card-h"><h3>'+esc(t.name)+'</h3>'+(t.phase==="later"?bd("later","credit-based · later"):bd("active",pretty(t.type)))+'</div><div class="card-b"><div class="mini2">'+esc(t.contents)+'</div><div class="pill-row" style="margin-top:8px">'+bd("booked",t.validity)+(t.cross?bd("connected","cross-location"):bd("off","location-restricted"))+bd("paid",HUF(t.price))+'</div></div></div>').join("")
+ +'</div>'
+ +'<div class="section-t">Protocol templates (Protocol Builder)</div><div class="grid g2">'
+ +S.protocolTemplates.map(t=>'<div class="card"><div class="card-h"><h3>'+esc(t.name)+'</h3>'+bd("active",t.weeks+" weeks")+'</div><div class="card-b"><div class="mini2" style="margin-bottom:8px">'+esc(t.goal)+'</div>'
+ +t.items.map(i=>'<div class="proto-step"><div class="step-dot sd-todo">'+i.n+'</div><div style="flex:1"><b style="font-size:12.5px">'+esc(i.svc)+'</b><div class="mini">'+esc(i.freq)+'</div></div></div>').join("")
+ +'<div class="pill-row" style="margin-top:8px">'+(t.baseline?bd("baseline","baseline"):"")+(t.recheck?bd("recheck","recheck"):"")+bd("paid",HUF(t.price))+'</div>'
+ +'<div class="row" style="margin-top:10px"><button class="btn btn-sec btn-sm" onclick="toast(\'Per-customer customization: sessions, frequency and components can be modified when assigning (see Anna\\u2019s protocol)\')">Assign & customize</button></div>'
+ +'</div></div>').join("")
+ +'</div>';
+};
+
+</script>
+<script>
+/* ============ STAFF: Sales ============ */
+SCREENS.s_sales=function(){
+ const comp=S.orders.find(o=>o.id==="o3");
+ return '<div class="page-head"><div><h1>Sales</h1><div class="desc">Manual sale, discounts, gift cards, package & complimentary sales. Every discount keeps list price vs final price.</div></div></div>'
+ +'<div class="grid g2">'
+ +'<div class="card"><div class="card-h"><h3>Discount rules</h3><span class="hint">Discount entity</span></div><div class="card-b">'
+ +'<div class="pill-row">'+["partner_discount","first_time_discount","employee_discount","marketing_collaboration","compensation","custom_offer","manual_discount"].map(d=>bd("booked",pretty(d))).join("")+'</div>'
+ +'<div class="alert a-info" style="margin-top:12px;margin-bottom:0"><span class="a-ic">ℹ</span><div><b>Mandatory note rule</b>Any discount above 20%, and all discounts of type marketing_collaboration / compensation / custom_offer, require a written note and record the creating staff member.</div></div>'
+ +'<div class="section-t">Quick sale (prototype)</div>'
+ +'<div class="grid g2"><div><label class="lbl">Item</label><select class="inp" id="saleItem">'+S.services.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' — '+HUF(s.price)+'</option>').join("")+'</select></div>'
+ +'<div><label class="lbl">Discount %</label><input class="inp" id="saleDisc" type="number" value="0" min="0" max="100"></div></div>'
+ +'<div style="margin-top:10px"><label class="lbl">Note (mandatory over 20%)</label><input class="inp" id="saleNote" placeholder="Reason for discount…"></div>'
+ +'<div style="margin-top:10px;text-align:right"><button class="btn btn-pri btn-sm" onclick="quickSale()">Record sale</button></div>'
+ +'</div></div>'
+ +'<div><div class="card"><div class="card-h"><h3>Complimentary treatment — today</h3>'+bd("complimentary")+'</div><div class="card-b">'
+ +'<div class="row" style="margin-bottom:8px"><div class="avatar">IP</div><div><b>Influencer Partner</b><div class="mini">Red Light Therapy · 08:30 · Bence Farkas</div></div></div>'
+ +'<dl class="dl"><dt>List price</dt><dd><span class="strike">'+HUF(comp.list)+'</span></dd><dt>Final price</dt><dd><b>'+HUF(0)+'</b> (100% discount)</dd><dt>Discount type</dt><dd>'+pretty(comp.discount.type)+'</dd><dt>Created by</dt><dd>'+esc(comp.discount.by)+'</dd><dt>Note</dt><dd>“'+esc(comp.discount.note)+'”</dd></dl>'
+ +'<div class="mini" style="margin-top:8px">Appears in: customer history · treatment count · staff report · discount report. Invoice: not requested.</div>'
+ +'</div></div>'
+ +'<div class="card" style="margin-top:14px"><div class="card-h"><h3>Gift cards</h3><span class="hint">also sold via webshop</span></div><table class="tbl"><thead><tr><th>Code</th><th>Buyer → Beneficiary</th><th class="num">Remaining</th><th>Expires</th><th>Status</th></tr></thead><tbody>'
+ +S.giftcards.map(g=>'<tr><td><b>'+g.code+'</b></td><td class="mini2">'+esc(g.buyer)+' → '+esc(g.beneficiary)+'</td><td class="num">'+HUF(g.remaining)+'<div class="mini">of '+HUF(g.initial)+'</div></td><td class="mini2">'+g.expires+'</td><td>'+bd(g.status)+'</td></tr>').join("")
+ +'</tbody></table></div></div></div>';
+};
+function quickSale(){
+ const d=+document.getElementById("saleDisc").value||0;
+ const note=document.getElementById("saleNote").value.trim();
+ if(d>20&&!note){toast("Note is mandatory for discounts above 20%",true);return}
+ const s=svc(document.getElementById("saleItem").value);
+ const final=Math.round(s.price*(100-d)/100);
+ S.revenueToday.total+=final;S.revenueToday.discountsGiven+=(s.price-final);
+ toast("Sale recorded — "+s.name+" · "+HUF(final)+(d?" ("+d+"% off)":"")+" · invoice queued to Billingo");render();
+}
+
+/* ============ STAFF: Inventory ============ */
+SCREENS.s_inventory=function(){
+ return '<div class="page-head"><div><h1>Inventory</h1><div class="desc">SKU-level retail + food/drink stock with batch, expiry and refrigeration tracking (InventoryStock · BatchLot · StockMovement).</div></div></div>'
+ +'<div class="card"><div class="card-h"><h3>Products — Aerum Science Park</h3><span class="hint">sale & write-off update stock live</span></div><table class="tbl"><thead><tr><th>Product</th><th>SKU</th><th class="num">Stock</th><th class="num">Min</th><th>Batch / Expiry</th><th>Flags</th><th class="num">Price</th><th></th></tr></thead><tbody>'
+ +S.products.map(p=>{
+   const low=p.stock<p.min;
+   return '<tr><td><b>'+esc(p.name)+'</b><div class="mini">'+pretty(p.cat)+'</div></td><td class="mini2">'+p.sku+'</td>'
+   +'<td class="num"><b>'+p.stock+'</b></td><td class="num mini2">'+p.min+'</td>'
+   +'<td class="mini2">'+p.batch+(p.expiry?'<div class="mini">exp. '+p.expiry+'</div>':'<div class="mini">no expiry</div>')+'</td>'
+   +'<td>'+(low?bd("low_stock","low stock"):"")+(p.fridge?' <span class="badge b-info">❄ refrigerated</span>':"")+'</td>'
+   +'<td class="num">'+HUF(p.price)+'</td>'
+   +'<td><div class="row" style="gap:6px;justify-content:flex-end"><button class="btn btn-sec btn-sm" onclick="sellProduct(\''+p.id+'\')">Sell 1</button><button class="btn btn-danger btn-sm" onclick="writeOffProduct(\''+p.id+'\')">Write-off</button></div></td></tr>';
+ }).join("")
+ +'</tbody></table></div>'
+ +'<div class="card" style="margin-top:14px"><div class="card-h"><h3>Stock movements</h3><span class="hint">StockMovement — newest first</span></div><table class="tbl"><thead><tr><th>Time</th><th>Product</th><th>Type</th><th class="num">Qty</th><th>By</th></tr></thead><tbody>'
+ +S.stockMovements.map(m=>'<tr><td class="mini2">'+m.time+'</td><td>'+esc(m.product)+'</td><td>'+bd(m.type==="spoilage"?"spoilage":m.type==="webshop_sale"?"planned":"paid",pretty(m.type))+'</td><td class="num">'+m.qty+'</td><td class="mini2">'+esc(m.by)+'</td></tr>').join("")
+ +'</tbody></table></div>';
+};
+function sellProduct(id){const p=S.products.find(x=>x.id===id);if(p.stock<=0){toast("Out of stock",true);return}
+ p.stock--;S.stockMovements.unshift({time:TODAY+" now",product:p.name,type:"sale",qty:-1,by:"Réka Szabó"});
+ S.revenueToday.total+=p.price;S.revenueToday.lines[2][1]+=p.price;
+ toast("Sold 1 × "+p.name+" — stock "+p.stock+(p.stock<p.min?" · below minimum!":""));render()}
+function writeOffProduct(id){const p=S.products.find(x=>x.id===id);if(p.stock<=0){toast("Out of stock",true);return}
+ p.stock--;S.stockMovements.unshift({time:TODAY+" now",product:p.name,type:"spoilage",qty:-1,by:"Réka Szabó"});
+ toast("Write-off recorded — "+p.name+" (spoilage), stock "+p.stock,true);render()}
+
+/* ============ STAFF: Staff ============ */
+SCREENS.s_staffpage=function(){
+ return '<div class="page-head"><div><h1>Staff</h1><div class="desc">Profiles, shifts, treatment competencies and KPI targets — bookings only assign staff with an approved competency.</div></div></div>'
+ +'<div class="card"><div class="card-h"><h3>Team — today</h3></div><table class="tbl"><thead><tr><th>Staff member</th><th>Role</th><th>Shift</th><th>Competencies (approved)</th></tr></thead><tbody>'
+ +S.staff.map(st=>'<tr><td><b>'+esc(st.name)+'</b></td><td class="mini2">'+esc(st.roleLabel)+'</td><td>'+(st.onShift?bd("active",st.shift):bd("off","off today"))+'</td><td><div class="pill-row">'+(st.comps.length?st.comps.map(c=>bd("booked",pretty(c))).join(""):'<span class="mini">—</span>')+'</div></td></tr>').join("")
+ +'</tbody></table></div>'
+ +'<div class="card" style="margin-top:14px"><div class="card-h"><h3>Staff KPI — July</h3><span class="hint">KPI · KPIResult</span></div><table class="tbl"><thead><tr><th>Staff</th><th>KPI</th><th class="num">Target</th><th class="num">Actual</th><th>Status</th></tr></thead><tbody>'
+ +S.kpis.map(k=>'<tr><td>'+esc(k.staff)+'</td><td class="mini2">'+esc(k.kpi)+'</td><td class="num">'+k.target+'</td><td class="num"><b>'+k.actual+'</b></td><td>'+bd(k.status)+'</td></tr>').join("")
+ +'</tbody></table></div>';
+};
+
+/* ============ STAFF: Devices & Rooms ============ */
+SCREENS.s_devices=function(){
+ return '<div class="page-head"><div><h1>Devices & Rooms</h1><div class="desc">Devices and rooms are first-class bookable resources with maintenance schedules and status.</div></div></div>'
+ +'<div class="grid g3">'
+ +S.devices.map(d=>'<div class="card"><div class="card-h"><h3>'+esc(d.name)+'</h3>'+bd(d.status)+'</div><div class="card-b"><dl class="dl" style="grid-template-columns:110px 1fr"><dt>Room</dt><dd>'+esc(d.room)+'</dd><dt>Last maint.</dt><dd>'+d.lastMaint+'</dd><dt>Next maint.</dt><dd>'+d.nextMaint+(d.maintDueSoon?' <span class="badge b-warn">due soon</span>':"")+'</dd></dl>'
+ +(d.maintNote?'<div class="alert a-danger" style="margin:10px 0 0"><span class="a-ic">⚙</span><div>'+esc(d.maintNote)+'</div></div>':"")
+ +'</div></div>').join("")
+ +'</div>'
+ +'<div class="card" style="margin-top:14px"><div class="card-h"><h3>Rooms</h3></div><table class="tbl"><thead><tr><th>Room</th><th>Type</th><th>Status</th></tr></thead><tbody>'
+ +S.rooms.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td><td class="mini2">'+pretty(r.type)+'</td><td>'+bd(r.status)+'</td></tr>').join("")
+ +'</tbody></table></div>'
+ +'<div class="alert a-info" style="margin-top:14px"><span class="a-ic">◆</span><div><b>Multi-location ready</b>'+esc(S.location.multiNote)+' Rooms, devices, stock, staff and packages all carry a locationId.</div></div>';
+};
+
+/* ============ STAFF: Reports ============ */
+SCREENS.s_reports=function(){
+ const rv=S.revenueToday;
+ const util=[["HBOT Chamber 1",62],["Cryotherapy Chamber 1",81],["Red Light Bed 1",74],["VO2/RMR System 1",55],["IHHT Station 1",0]];
+ return '<div class="page-head"><div><h1>Reports</h1><div class="desc">Revenue, utilization, packages, protocols, discounts, inventory and staff KPI.</div></div><button class="btn btn-sec btn-sm" onclick="toast(\'BI export is a planned integration — nightly CSV/parquet\')">Export → BI</button></div>'
+ +'<div class="grid g3">'
+ +'<div class="card"><div class="card-h"><h3>Revenue today</h3></div><div class="card-b">'
+ +'<div class="meas-big">'+HUF(rv.total)+'</div>'
+ +rv.lines.map(l=>'<div class="row" style="margin-top:8px"><span class="mini2">'+l[0]+'</span><span class="sp"></span><b style="font-size:13px">'+HUF(l[1])+'</b></div>').join("")
+ +'<hr class="hr"><div class="row"><span class="mini2">Discounts given</span><span class="sp"></span><b style="color:var(--warn)">−'+HUF(rv.discountsGiven)+'</b></div>'
+ +'<div class="row" style="margin-top:6px"><span class="mini2">Complimentary treatments</span><span class="sp"></span><b>'+rv.compCount+'</b></div>'
+ +'</div></div>'
+ +'<div class="card"><div class="card-h"><h3>Device utilization — this week</h3></div><div class="card-b">'
+ +util.map(u=>'<div style="margin-bottom:10px"><div class="row"><span class="mini2">'+u[0]+'</span><span class="sp"></span><b style="font-size:12.5px">'+u[1]+'%</b></div><div class="bar '+(u[1]===0?"warn":"")+'" style="margin-top:4px"><i style="width:'+u[1]+'%"></i></div></div>').join("")
+ +'<div class="mini">IHHT at 0% — maintenance window.</div></div></div>'
+ +'<div class="card"><div class="card-h"><h3>Funnel & risk</h3></div><div class="card-b">'
+ +'<div class="row" style="margin-bottom:8px"><span class="mini2">Pending onboarding (paid)</span><span class="sp"></span>'+bd("pending","1 — Péter N.")+'</div>'
+ +'<div class="row" style="margin-bottom:8px"><span class="mini2">Medical review queue</span><span class="sp"></span>'+bd("review_needed","1 — Dóra T.")+'</div>'
+ +'<div class="row" style="margin-bottom:8px"><span class="mini2">No-show this week</span><span class="sp"></span>'+bd("no_show","1 (2.1%)")+'</div>'
+ +'<div class="row" style="margin-bottom:8px"><span class="mini2">Packages expiring in 30 days</span><span class="sp"></span>'+bd("pending","0")+'</div>'
+ +'<div class="row"><span class="mini2">Gift cards expiring in 90 days</span><span class="sp"></span>'+bd("pending","1")+'</div>'
+ +'</div></div></div>'
+ +'<div class="grid g2" style="margin-top:14px">'
+ +'<div class="card"><div class="card-h"><h3>Discounts by staff — July</h3></div><table class="tbl"><thead><tr><th>Staff</th><th>Type</th><th class="num">Count</th><th class="num">Value</th></tr></thead><tbody>'
+ +'<tr><td>Judit Horváth</td><td class="mini2">marketing_collaboration</td><td class="num">2</td><td class="num">'+HUF(24000)+'</td></tr>'
+ +'<tr><td>Réka Szabó</td><td class="mini2">first_time_discount</td><td class="num">5</td><td class="num">'+HUF(31500)+'</td></tr>'
+ +'<tr><td>Judit Horváth</td><td class="mini2">compensation</td><td class="num">1</td><td class="num">'+HUF(14000)+'</td></tr>'
+ +'</tbody></table></div>'
+ +'<div class="card"><div class="card-h"><h3>Active packages & protocols</h3></div><div class="card-b">'
+ +'<div class="row" style="margin-bottom:8px"><b style="font-size:13px">Anna Kovács</b><span class="mini2">Cryo 10 Bérlet</span><span class="sp"></span><b>'+(S.packages[0].total-S.packages[0].used)+' left</b></div>'
+ +'<div class="bar"><i style="width:'+(S.packages[0].used/S.packages[0].total*100)+'%"></i></div>'
+ +'<hr class="hr"><div class="row" style="margin-bottom:8px"><b style="font-size:13px">Anna Kovács</b><span class="mini2">Stress & Recovery protocol</span><span class="sp"></span>'+bd("active")+'</div>'
+ +'<div class="mini">Recheck due 05 Aug — reminder scheduled via Brevo.</div>'
+ +'</div></div></div>';
+};
+
+/* ============ STAFF: Integrations ============ */
+SCREENS.s_integrations=function(){
+ return '<div class="page-head"><div><h1>Integrations</h1><div class="desc">Aerum OS core owns the data; external systems connect at defined points (ExternalSystem · IntegrationEvent).</div></div></div>'
+ +'<div class="grid g2">'
+ +S.integrations.map(i=>'<div class="card"><div class="card-h"><h3>'+esc(i.name)+'</h3>'+bd(i.status)+'</div><div class="card-b"><dl class="dl" style="grid-template-columns:110px 1fr"><dt>Syncs</dt><dd>'+esc(i.sync)+'</dd><dt>Last sync</dt><dd>'+esc(i.last)+'</dd><dt>Dependency</dt><dd>'+esc(i.dep)+'</dd></dl>'
+ +(i.note?'<div class="alert a-info" style="margin:10px 0 0"><span class="a-ic">⇄</span><div>'+esc(i.note)+'</div></div>':"")
+ +'</div></div>').join("")
+ +'</div>';
+};
+
+</script>
+<script>
+/* ============ PORTAL ============ */
+function pc(){return cust(S.ui.portalCustomer)}
+
+SCREENS.p_home=function(){
+ const c=pc();
+ const nb=S.bookings.filter(b=>b.customer===c.id&&["booked","confirmed","checked_in","in_treatment"].includes(b.status)).sort((a,b)=>a.start<b.start?-1:1)[0];
+ let onb="";
+ if(c.id==="peter"&&c.onboarding.status!=="completed"){
+  const o=c.onboarding;
+  onb='<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Finish your safety onboarding</h3>'+bd("in_progress")+'</div><div class="card-b">'
+  +'<div class="mini2" style="margin-bottom:10px">Your HBOT session is <b>paid</b> ✓ — one more step before you can book: a short health questionnaire and the treatment terms. It takes about 5 minutes.</div>'
+  +'<div class="check-row"><div class="ci pass">✓</div><div style="flex:1"><b style="font-size:13px">Data processing consent</b><div class="mini">signed at purchase</div></div>'+bd("signed")+'</div>'
+  +'<div class="check-row"><div class="ci '+(o.consentTerms==="signed"?"pass":"warn")+'">'+(o.consentTerms==="signed"?"✓":"2")+'</div><div style="flex:1"><b style="font-size:13px">Treatment & responsibility terms</b><div class="mini">e-signature</div></div>'+(o.consentTerms==="signed"?bd("signed"):'<button class="btn btn-pri btn-sm" onclick="peterSignTerms()">Sign now</button>')+'</div>'
+  +'<div class="check-row"><div class="ci '+(o.intake==="completed"?"pass":"warn")+'">'+(o.intake==="completed"?"✓":"3")+'</div><div style="flex:1"><b style="font-size:13px">Health questionnaire</b><div class="mini">contraindication screening included</div></div>'+(o.intake==="completed"?bd("completed"):'<button class="btn btn-pri btn-sm" onclick="peterCompleteIntake()">Fill in</button>')+'</div>'
+  +'</div></div>';
+ }
+ if(c.id==="dora"&&!c.flags[0].resolved){
+  onb='<div class="alert a-info"><span class="a-ic">☤</span><div><b>We’re reviewing your health questionnaire</b>Some treatments need a quick check by our medical team before your first session. Red light, PEMF and lymphatic treatments are already available to you — we’ll be in touch within 1 business day about the rest.</div></div>';
+ }
+ const pkg=S.packages.find(p=>p.customer===c.id&&p.status==="active");
+ const proto=S.customerProtocols.find(p=>p.customer===c.id&&p.status==="active");
+ return '<div class="portal-hero"><div class="mini" style="letter-spacing:.14em;text-transform:uppercase">Aerum — The Longevity Center</div><h2>Welcome back, '+esc(c.name.split(" ")[0]==="Influencer"?c.name:c.name.split(" ")[0])+'</h2>'
+ +'<div class="mini" style="margin-top:4px">'+(nb?"Next visit: today "+nb.start+" · "+esc(svc(nb.service).name):"No upcoming appointment — book your next session below.")+'</div>'
+ +'<div style="margin-top:14px"><button class="btn btn-gold" onclick="go(\'book\')">Book a treatment</button></div></div>'
+ +onb
+ +'<div class="grid g3">'
+ +(nb?'<div class="card"><div class="card-h"><h3>Next appointment</h3>'+bd(nb.status)+'</div><div class="card-b"><div class="meas-big">'+nb.start+'</div><div class="mini2">'+esc(svc(nb.service).name)+' · '+esc(nb.room)+'</div><div class="mini" style="margin-top:6px">with '+esc(nb.staff)+' · Aerum Science Park</div></div></div>':'')
+ +(pkg?'<div class="card"><div class="card-h"><h3>Your bérlet</h3>'+bd("active")+'</div><div class="card-b"><div class="meas-big">'+(pkg.total-pkg.used)+'</div><div class="mini2">sessions left · '+esc(pkg.name)+'</div><div class="bar" style="margin-top:8px"><i style="width:'+(pkg.used/pkg.total*100)+'%"></i></div><div class="mini" style="margin-top:6px">valid until '+pkg.expires+'</div></div></div>':'')
+ +(proto?'<div class="card"><div class="card-h"><h3>Your protocol</h3>'+bd("active")+'</div><div class="card-b"><b style="font-size:14px">'+esc(proto.template)+'</b><div class="mini2" style="margin:6px 0">'+proto.steps.reduce((a,s)=>a+s.done,0)+' of '+proto.steps.reduce((a,s)=>a+s.total,0)+' sessions done</div><div class="bar gold"><i style="width:'+(proto.steps.reduce((a,s)=>a+s.done,0)/proto.steps.reduce((a,s)=>a+s.total,0)*100)+'%"></i></div><div class="mini" style="margin-top:6px">recheck due '+proto.recheckDue+'</div></div></div>':'')
+ +(c.id==="peter"?'<div class="card"><div class="card-h"><h3>Your purchase</h3>'+bd("paid")+'</div><div class="card-b"><b style="font-size:14px">1 × HBOT Session</b><div class="mini2" style="margin:6px 0">bought online 20 Jul · '+HUF(42000)+'</div>'+(c.onboarding.status==="completed"?bd("eligible_to_book","ready to book"):bd("pending_onboarding","waiting for onboarding"))+'</div></div>':'')
+ +'</div>'
+ +(c.id==="anna"?'<div class="alert a-ok" style="margin-top:14px"><span class="a-ic">∿</span><div><b>Reminder</b>Your protocol recheck (HRV + VO2) is due around 5 Aug — book it early to keep your trend data clean.</div><button class="btn btn-sec btn-sm" onclick="go(\'book\')">Book recheck</button></div>':'');
+};
+
+SCREENS.p_book=function(){
+ const c=pc();
+ const cards=S.services.map(s=>{
+  const elig=c.eligibility[s.cat];
+  let cta,locked=false,note="";
+  if(c.onboarding.status!=="completed"&&s.requiresIntake){locked=true;note="Complete your safety onboarding first";cta='<button class="btn btn-sec btn-sm" onclick="go(\'home\')">Finish onboarding</button>'}
+  else if(elig==="review_needed"){locked=true;note="Being reviewed by our medical team";cta=bd("review_needed","medical review")}
+  else if(elig==="blocked"){locked=true;note="Not available for you";cta=bd("blocked")}
+  else{const pkg=S.packages.find(p=>p.customer===c.id&&p.status==="active"&&s.id==="cryo"&&p.total-p.used>0);
+   note=pkg?("Uses your bérlet — "+(pkg.total-pkg.used)+" left"):("From "+HUF(s.price)+(elig==="conditionally_eligible"?" · conditions apply":""));
+   cta='<button class="btn btn-pri btn-sm" onclick="portalBook(\''+s.id+'\')">Book</button>'}
+  return '<div class="card'+(locked?" ":"")+'" style="'+(locked?"opacity:.72":"")+'"><div class="card-h"><h3>'+esc(s.name)+'</h3><span class="mini">'+s.dur+' min</span></div><div class="card-b"><div class="mini2" style="margin-bottom:10px">'+esc(s.desc)+'</div><div class="row"><span class="mini">'+esc(note)+'</span><span class="sp"></span>'+cta+'</div></div></div>';
+ }).join("");
+ return '<div class="page-head"><div><h1>Book a treatment</h1><div class="desc">Booking is eligibility-aware — you only see what you can actually receive'+(c.onboarding.status!=="completed"?" (finish onboarding to unlock treatments)":"")+'.</div></div></div>'
+ +'<div class="grid g3">'+cards+'</div>';
+};
+function portalBook(sid){
+ const c=pc(),s=svc(sid);
+ $("modal").innerHTML='<div class="m-card"><div class="m-head"><h3>Book '+esc(s.name)+'</h3><button class="x-btn" onclick="closeModal()">✕</button></div><div class="m-body">'
+ +'<div class="grid g2"><div><label class="lbl">Day</label><select class="inp" id="pbDay"><option>Today · 22 Jul</option><option>Tomorrow · 23 Jul</option><option>Fri · 24 Jul</option></select></div>'
+ +'<div><label class="lbl">Time</label><select class="inp" id="pbTime"><option>10:00</option><option>14:00</option><option selected>16:00</option><option>17:00</option></select></div></div>'
+ +'<div class="alert a-ok" style="margin-top:14px;margin-bottom:0"><span class="a-ic">✓</span><div><b>All set on our side</b>Room, device and specialist are available. '+(sid==="cryo"&&c.id==="anna"?"1 session will be deducted from your bérlet after the treatment.":"You can pay after your session at the front desk or online.")+'</div></div>'
+ +'</div><div class="m-foot"><button class="btn btn-sec" onclick="closeModal()">Cancel</button><button class="btn btn-pri" onclick="portalBookConfirm(\''+sid+'\')">Confirm booking</button></div></div>';
+ openModal();
+}
+function portalBookConfirm(sid){
+ const c=pc(),s=svc(sid);
+ const t=document.getElementById("pbTime").value;
+ const day=document.getElementById("pbDay").value;
+ if(day.indexOf("Today")===0){
+  const comp=S.staff.filter(st=>st.onShift&&st.comps.includes(s.cat));
+  S.bookings.push({id:"pb"+Date.now(),customer:c.id,service:s.id,start:t,dur:s.dur,turn:s.turn,staff:comp[0]?comp[0].name:"Márton Kiss",device:s.device,room:s.room,status:"booked",entitlement:(sid==="cryo"&&c.id==="anna")?"Bérlet: Cryotherapy 10":"Pay after treatment",pkg:(sid==="cryo"&&c.id==="anna")?"pk1":undefined});
+ }
+ closeModal();toast("Booked — "+s.name+" · "+day+" "+t+" · confirmation email sent (Brevo)");render();
+}
+
+SCREENS.p_protocol=function(){
+ const c=pc();
+ const proto=S.customerProtocols.find(p=>p.customer===c.id&&p.status==="active");
+ if(!proto)return '<div class="page-head"><div><h1>My Protocol</h1></div></div><div class="card"><div class="card-b"><div class="mini2">You don’t have an active protocol yet. Protocols combine several treatments toward one goal — with a baseline measurement, a recommended schedule and a recheck to prove progress.</div><div class="section-t">Popular protocols</div>'
+  + S.protocolTemplates.slice(0,3).map(t=>'<div class="proto-step"><div class="step-dot sd-todo">'+t.weeks+'</div><div style="flex:1"><b style="font-size:13px">'+esc(t.name)+'</b><div class="mini">'+esc(t.goal)+' · '+t.weeks+' weeks · '+HUF(t.price)+'</div></div><button class="btn btn-sec btn-sm" onclick="toast(\'Our team will contact you about this protocol (simulated)\')">I’m interested</button></div>').join("")+'</div></div>';
+ const tpl=S.protocolTemplates.find(t=>t.name===proto.template);
+ const totDone=proto.steps.reduce((a,s)=>a+s.done,0),tot=proto.steps.reduce((a,s)=>a+s.total,0);
+ return '<div class="page-head"><div><h1>My Protocol — '+esc(proto.template)+'</h1><div class="desc">'+esc(tpl.goal)+'</div></div>'+bd("active")+'</div>'
+ +'<div class="grid g3" style="margin-bottom:14px">'
+ +'<div class="kpi"><div class="k-label">Progress</div><div class="k-val">'+Math.round(totDone/tot*100)+'%</div><div class="k-sub">'+totDone+' of '+tot+' sessions</div></div>'
+ +'<div class="kpi"><div class="k-label">Baseline</div><div class="k-val">✓</div><div class="k-sub">done '+proto.baselineDone+'</div></div>'
+ +'<div class="kpi"><div class="k-label">Recheck</div><div class="k-val">05 Aug</div><div class="k-sub">book it in the last protocol week</div></div>'
+ +'</div>'
+ +'<div class="card"><div class="card-h"><h3>Your plan</h3><span class="hint">customized for you by '+esc(proto.assignedBy)+'</span></div><div class="card-b">'
+ +proto.steps.map(s=>'<div class="proto-step"><div class="step-dot '+(s.done>=s.total?"sd-done":s.done>0?"sd-cur":"sd-todo")+'">'+(s.done>=s.total?"✓":s.done)+'</div><div style="flex:1"><b style="font-size:13px">'+esc(s.svc)+'</b><div class="mini">'+s.done+' of '+s.total+' done</div></div><div style="width:130px"><div class="bar"><i style="width:'+(s.done/s.total*100)+'%"></i></div></div><button class="btn btn-sec btn-sm" onclick="go(\'book\')">Book next</button></div>').join("")
+ +'</div></div>';
+};
+
+SCREENS.p_mymeasure=function(){
+ const c=pc();const ms=S.measurements[c.id];
+ if(!ms)return '<div class="page-head"><div><h1>My Measurements</h1></div></div><div class="card"><div class="card-b mini2">No measurements yet — your baseline will be captured at your first diagnostic visit (InBody, HRV, VO2 max…). From then on you’ll see your trends here.</div></div>';
+ return '<div class="page-head"><div><h1>My Measurements</h1><div class="desc">Your baseline vs latest recheck — simple view of what’s improving.</div></div></div>'
+ +'<div class="grid g3">'+ms.map(m=>{
+  const first=m.series[0],last=m.series[m.series.length-1];
+  const delta=+(last.v-first.v).toFixed(1);
+  const good=(m.goodDir==="up"&&delta>=0)||(m.goodDir==="down"&&delta<=0);
+  const max=Math.max(...m.series.map(x=>x.v)),min=Math.min(...m.series.map(x=>x.v));
+  const spark='<div class="spark">'+m.series.map((x,i)=>{const h=max===min?60:20+((x.v-min)/(max-min))*80;return '<i style="height:'+h+'%" class="'+(i===m.series.length-1?"hi":"")+'"></i>'}).join("")+'</div>';
+  const friendly=good?"Improving nicely":"Keep an eye on this";
+  return '<div class="card"><div class="card-h"><h3>'+esc(m.type)+'</h3></div><div class="card-b"><div class="row"><div><span class="meas-big">'+last.v+'</span> <span class="mini">'+m.unit+'</span><div class="'+(good?"delta-up":"delta-down")+'">'+(delta>0?"+":"")+delta+' since baseline</div></div><div class="sp"></div><div style="width:110px">'+spark+'</div></div><div class="mini" style="margin-top:8px">'+friendly+' · next recheck 05 Aug</div></div></div>';
+ }).join("")+'</div>';
+};
+
+SCREENS.p_mypackages=function(){
+ const c=pc();
+ const pkgs=S.packages.filter(p=>p.customer===c.id);
+ let body="";
+ if(pkgs.length)body=pkgs.map(p=>'<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>'+esc(p.name)+'</h3>'+bd(p.status)+'</div><div class="card-b">'
+  +'<div class="row"><div style="text-align:center;padding:6px 18px 6px 0"><div class="meas-big">'+(p.total-p.used)+'</div><div class="mini">left</div></div><div style="flex:1"><div class="bar"><i style="width:'+(p.used/p.total*100)+'%"></i></div><div class="mini" style="margin-top:6px">'+p.used+' of '+p.total+' used · valid until '+p.expires+'</div><div class="pill-row" style="margin-top:8px">'+(p.crossLocation?bd("connected","usable at any Aerum location"):bd("off","home location only"))+'</div></div></div>'
+  +'</div></div>').join("");
+ else if(c.id==="peter")body='<div class="card"><div class="card-h"><h3>1 × HBOT Session (single purchase)</h3>'+(c.onboarding.status==="completed"?bd("eligible_to_book"):bd("pending_onboarding"))+'</div><div class="card-b"><div class="mini2">Paid 20 Jul · '+HUF(42000)+' · webshop order WS-2026-1147.'+(c.onboarding.status==="completed"?" You can book it now.":" Finish onboarding to book your session.")+'</div>'+(c.onboarding.status==="completed"?'<div style="margin-top:10px"><button class="btn btn-pri btn-sm" onclick="go(\'book\')">Book my HBOT session</button></div>':'<div style="margin-top:10px"><button class="btn btn-pri btn-sm" onclick="go(\'home\')">Finish onboarding</button></div>')+'</div></div>';
+ else body='<div class="card"><div class="card-b mini2">No active bérlet. Browse packages in the shop — bérlets give you a better per-session price and work across Aerum locations.</div></div>';
+ return '<div class="page-head"><div><h1>My Packages</h1><div class="desc">Your bérlets, remaining sessions and validity.</div></div></div>'+body;
+};
+
+SCREENS.p_shop=function(){
+ const c=pc();
+ const mirrored=S.orders.filter(o=>o.customer===c.id&&o.source==="external_webshop");
+ return '<div class="page-head"><div><h1>Shop</h1><div class="desc">Purchases happen in the Aerum webshop — everything you buy appears back here automatically.</div></div></div>'
+ +'<div class="card" style="margin-bottom:14px"><div class="card-b"><div class="row"><div><b style="font-size:15px">Aerum Webshop</b><div class="mini2" style="margin-top:4px">Treatments, bérlets, protocols, gift cards, supplements & drinks — synced with center inventory.</div></div><span class="sp"></span><button class="btn btn-gold" onclick="toast(\'Opens shop.aerum.example — external webshop (integration placeholder)\')">Open webshop ↗</button></div></div></div>'
+ +'<div class="card"><div class="card-h"><h3>Your webshop purchases (mirrored)</h3><span class="hint">OrderMirror</span></div><div class="card-b">'
+ +(mirrored.length?mirrored.map(o=>'<div class="row" style="margin-bottom:8px"><b style="font-size:13px">'+esc(o.item)+'</b><span class="mini">'+o.extId+' · '+o.created.split(" ")[0]+'</span><span class="sp"></span>'+bd(o.commercial)+bd(o.operational)+'</div>').join(""):'<div class="mini2">No webshop purchases yet.</div>')
+ +'</div></div>';
+};
+
+SCREENS.p_gifts=function(){
+ return '<div class="page-head"><div><h1>Gift Cards</h1><div class="desc">Check a balance or redeem a code.</div></div></div>'
+ +'<div class="grid g2">'
+ +'<div class="card"><div class="card-h"><h3>Redeem a gift card</h3></div><div class="card-b"><label class="lbl">Code</label><div class="row"><input class="inp" id="gcCode" placeholder="AERUM-GIFT-XXXX" style="flex:1"><button class="btn btn-pri" onclick="redeemGC()">Redeem</button></div><div class="mini" style="margin-top:8px">Try: AERUM-GIFT-4F7K</div></div></div>'
+ +'<div class="card"><div class="card-h"><h3>Linked to you</h3></div><div class="card-b">'
+ +'<div class="row"><div><b style="font-size:13px">AERUM-GIFT-9Q2M</b><div class="mini">bought by Anna Kovács for Gábor Kovács</div></div><span class="sp"></span><div style="text-align:right"><b>'+HUF(12000)+'</b><div class="mini">of '+HUF(30000)+' · exp. 02 Oct</div></div></div>'
+ +'</div></div></div>';
+};
+function redeemGC(){
+ const v=(document.getElementById("gcCode").value||"").trim().toUpperCase();
+ const g=S.giftcards.find(x=>x.code===v);
+ if(!g){toast("Code not found — check the characters",true);return}
+ toast("Gift card "+g.code+" linked — balance "+HUF(g.remaining)+" available at checkout");
+}
+
+SCREENS.p_docs=function(){
+ const c=pc();
+ const os=S.orders.filter(o=>o.customer===c.id);
+ const cons=[["Data processing consent",c.onboarding.consentData],["Treatment & responsibility terms",c.onboarding.consentTerms],["Marketing consent",c.onboarding.consentMarketing]];
+ return '<div class="page-head"><div><h1>Payments & Documents</h1><div class="desc">Your invoices, payment status and signed documents in one place.</div></div></div>'
+ +'<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Orders & invoices</h3><span class="hint">invoices issued via Billingo</span></div>'
+ +(os.length?'<table class="tbl"><thead><tr><th>Item</th><th>Date</th><th class="num">Amount</th><th>Payment</th><th>Invoice</th></tr></thead><tbody>'
+ +os.map(o=>'<tr><td><b>'+esc(o.item)+'</b><div class="mini">'+o.extId+'</div></td><td class="mini2">'+o.created.split(" ")[0]+'</td><td class="num">'+(o.list!==o.gross?'<span class="strike">'+HUF(o.list)+'</span> ':"")+HUF(o.gross)+'</td><td>'+bd(o.commercial)+'</td><td>'+(o.invoice.status==="issued"?'<button class="btn btn-sec btn-sm" onclick="toast(\'Invoice '+o.invoice.number+' download (simulated — Billingo URL)\')">'+o.invoice.number+' ↓</button>':bd(o.invoice.status))+'</td></tr>').join("")+'</tbody></table>':'<div class="card-b mini2">No orders yet.</div>')
+ +'</div>'
+ +'<div class="card"><div class="card-h"><h3>Consents & signed documents</h3><span class="hint">ConsentRecord · e-signature provider</span></div><div class="card-b">'
+ +cons.map(([l,st])=>'<div class="check-row"><div class="ci '+(st==="signed"?"pass":"warn")+'">'+(st==="signed"?"✓":"…")+'</div><div style="flex:1"><b style="font-size:13px">'+l+'</b><div class="mini">v2.1</div></div>'+bd(st)+(st==="signed"?' <button class="btn btn-sec btn-sm" onclick="toast(\'Signed PDF download (simulated)\')">PDF ↓</button>':"")+'</div>').join("")
+ +'</div></div>';
+};
+
+</script>
+<script>
+/* ============ Live state transitions ============ */
+function peterSignTerms(){
+ const c=cust("peter");c.onboarding.consentTerms="signed";
+ toast("Treatment terms signed — ConsentRecord updated (e-signature provider)");
+ peterMaybeFinish();render();
+}
+function peterCompleteIntake(){
+ const c=cust("peter");c.onboarding.intake="completed";c.onboarding.intakeDate=TODAY;
+ toast("Health questionnaire submitted — no contraindications found");
+ peterMaybeFinish();render();
+}
+function peterMaybeFinish(){
+ const c=cust("peter");const o=c.onboarding;
+ if(o.consentTerms==="signed"&&o.intake==="completed"&&o.status!=="completed"){
+  o.status="completed";c.crmStatus="active";
+  Object.keys(c.eligibility).forEach(k=>c.eligibility[k]="eligible");
+  const ord=S.orders.find(x=>x.id==="o1");ord.operational="eligible_to_book";
+  setTimeout(()=>toast("✓ Onboarding complete — Péter is now ELIGIBLE. His paid HBOT session can be booked."),600);
+ }
+}
+function resolveDora(mode){
+ const c=cust("dora");const f=c.flags[0];f.resolved=true;
+ c.onboarding.intake="completed";c.onboarding.status="completed";
+ if(mode==="conditional"){
+  ["hbot","ihht","cryotherapy"].forEach(k=>c.eligibility[k]="conditionally_eligible");
+  toast("Approved as conditionally eligible — decision recorded (Dr. Eszter Varga · today). Conditions noted on file.");
+ }else{
+  ["hbot","ihht","cryotherapy"].forEach(k=>c.eligibility[k]="blocked");
+  toast("Categories blocked — customer will be contacted with alternatives.",true);
+ }
+ render();
+}
+
+/* ============ Demo flows drawer ============ */
+const FLOWS=[
+ ["Bought but not eligible","Péter Nagy paid for HBOT online — see the dual state (commercial: paid / operational: pending onboarding) and the dashboard alert.",()=>{setMode("staff");go("customers",{id:"peter",tab:"overview"})}],
+ ["Safety onboarding & eligibility","Open the portal as Péter and finish his onboarding live: sign terms + fill the intake → he flips to eligible.",()=>{S.ui.mode="portal";S.ui.portalCustomer="peter";go("home")}],
+ ["Contraindication review","Dóra Tóth's intake raised a flag. Toggle front-desk vs medical-reviewer view, then resolve as a reviewer.",()=>{setMode("staff");S.ui.staffRole="front_desk";go("customers",{id:"dora",tab:"eligibility"})}],
+ ["Resource-aware booking","Open the booking wizard preset to Péter + HBOT: watch eligibility fail. Try Anna + IHHT: device in maintenance fails. Anna + Cryo passes.",()=>{setMode("staff");go("calendar");setTimeout(()=>openWizard("peter","hbot"),300)}],
+ ["Check-in & treatment execution","Run Anna's 09:00 Cryo end-to-end: check in → start (device in use) → complete (log + deduction + turnover).",()=>{setMode("staff");S.ui.checkinExpanded="b1";go("checkin")}],
+ ["Package / bérlet usage","Anna's Cryo 10 bérlet: remaining sessions, usage history, expiry, cross-location. Complete her treatment in Check-in to see −1 live.",()=>{setMode("staff");go("customers",{id:"anna",tab:"packages"})}],
+ ["Protocol progress","Anna's Stress & Recovery protocol: goal, steps, baseline done, recheck due, per-customer customization.",()=>{setMode("staff");go("customers",{id:"anna",tab:"packages"})}],
+ ["Measurements & recheck","Baseline vs recheck with real values — staff view here; switch to the portal for Anna's simplified view.",()=>{setMode("staff");go("customers",{id:"anna",tab:"measurements"})}],
+ ["Discount / complimentary","Influencer Partner's 100% marketing_collaboration treatment: original vs final price, staff, mandatory note, reports.",()=>{setMode("staff");go("sales")}],
+ ["Retail inventory","SKU stock with expiry, refrigeration, minimums. Sell or write off a unit and watch stock + movement log update.",()=>{setMode("staff");go("inventory")}],
+ ["Integrations overview","Connection cards: webshop, SimplePay, Billingo, Brevo, e-signature, BI, device APIs, Medipredict — status + what syncs.",()=>{setMode("staff");go("integrations")}]
+];
+function openFlows(){
+ $("flowDrawer").innerHTML='<div class="d-head"><h3>Demo flows</h3><span class="mini" style="color:#B7C4B4">11 guided scenarios</span><span class="sp" style="flex:1"></span><button class="x-btn" onclick="closeAllPanels()" style="color:#F2EFE7">✕</button></div><div class="d-body">'
+ +'<div class="mini2" style="margin-bottom:12px">Each flow jumps to the right screen with the right customer pre-selected. Actions marked “live” really change system state.</div>'
+ +FLOWS.map((f,i)=>'<div class="flow-item"><div><span class="f-n">'+(i+1)+'</span><b>'+f[0]+'</b></div><p>'+f[1]+'</p><button class="btn btn-pri btn-sm" onclick="runFlow('+i+')">Open flow '+(i+1)+' →</button></div>').join("")
+ +'</div>';
+ $("flowDrawer").classList.add("open");$("overlay").classList.add("open");
+}
+function runFlow(i){closeAllPanels();FLOWS[i][2]()}
+function closeAllPanels(){$("flowDrawer").classList.remove("open");$("overlay").classList.remove("open");closeModal()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAllPanels()});
+
+/* ============ init ============ */
+render();
+setTimeout(()=>toast("Welcome to Aerum OS v0.1 — press “Demo flows” (top right) for the guided tour"),700);
+
+</script>
+
+<script>
+/* =====================================================================
+   AERUM OS v0.2 ENHANCEMENTS
+   1. Health questionnaire engine (answers stored on customer profile)
+   2. Contraindication rules bound to treatment categories/devices,
+      auto-disable (blocked) or medical review (review_needed)
+   3. Direct booking from My Protocol & My Packages
+   4. Editable measurements (new data points) on customer profile
+   5. Clickable blockers on Check-in
+   6. Protocol customization & assignment
+   ===================================================================== */
+
+/* ---------- 1+2. Questionnaire model & contraindication engine ---------- */
+const INTAKE_QUESTIONS=[
+ {id:"q_cardio",short:"Cardiovascular condition",text:"Do you have a diagnosed heart or cardiovascular condition (arrhythmia, uncontrolled blood pressure, recent cardiac event)?",cats:["hbot","ihht","cryotherapy"],severity:"review_needed"},
+ {id:"q_pregnant",short:"Pregnancy",text:"Are you currently pregnant, or is there a chance you may be?",cats:["hbot","ihht","cryotherapy","pemf","pelvic_floor"],severity:"blocked"},
+ {id:"q_pacemaker",short:"Pacemaker / implant",text:"Do you have a pacemaker or any implanted electronic device?",cats:["pemf","pelvic_floor","ihht"],severity:"blocked"},
+ {id:"q_ear",short:"Ear / sinus pressure",text:"Do you have problems equalizing ear pressure, or recent ear/sinus surgery?",cats:["hbot"],severity:"review_needed"},
+ {id:"q_cold",short:"Cold sensitivity",text:"Do you have cold urticaria, Raynaud’s syndrome or another severe cold sensitivity?",cats:["cryotherapy"],severity:"review_needed"},
+ {id:"q_seizure",short:"Seizure history",text:"Have you ever had a seizure or been diagnosed with epilepsy?",cats:["hbot","red_light"],severity:"review_needed"},
+ {id:"q_thrombosis",short:"Thrombosis / DVT",text:"Have you had deep-vein thrombosis or a blood clot in the last 12 months?",cats:["lymphatic","pelvic_floor"],severity:"review_needed"},
+ {id:"q_surgery",short:"Recent surgery",text:"Have you had surgery in the last 6 weeks?",cats:["cryotherapy","lymphatic","pemf"],severity:"review_needed"},
+ {id:"q_meds",short:"Photosensitising meds",text:"Are you taking photosensitising medication (certain antibiotics, isotretinoin)?",cats:["red_light"],severity:"review_needed"},
+ {id:"q_claustro",short:"Claustrophobia",text:"Do you experience severe claustrophobia?",cats:["hbot"],severity:"info"}
+];
+function catLabel(k){const e=ELIG_CATS.find(x=>x[0]===k);return e?e[1]:pretty(k)}
+function contraQuestionsFor(cat){return INTAKE_QUESTIONS.filter(q=>q.cats.includes(cat))}
+TONES.blocked_due_to_contraindication="danger";TONES.low_stock="warn";
+
+/* seed: existing customers already answered */
+(function(){
+ const allNo={};INTAKE_QUESTIONS.forEach(q=>allNo[q.id]=false);
+ S.customers.anna.answers=Object.assign({},allNo);S.customers.anna.answersDate="2026-03-05";
+ S.customers.corp.answers=Object.assign({},allNo);S.customers.corp.answersDate="2026-06-04";
+ S.customers.influ.answers=Object.assign({},allNo);S.customers.influ.answersDate="2026-05-12";
+ S.customers.dora.answers=Object.assign({},allNo,{q_cardio:true});S.customers.dora.answersDate="2026-07-18";
+ S.customers.dora.flags[0].cats=["hbot","ihht","cryotherapy"];
+ S.customers.peter.answers=null;
+ S.packages[0].svcId="cryo";
+})();
+
+function evaluateIntake(cid,answers){
+ const c=cust(cid);
+ c.answers=Object.assign({},answers);c.answersDate=TODAY;
+ const hits=INTAKE_QUESTIONS.filter(q=>answers[q.id]);
+ const blockHits=hits.filter(q=>q.severity==="blocked");
+ const reviewHits=hits.filter(q=>q.severity==="review_needed");
+ const catState={};
+ hits.forEach(q=>q.cats.forEach(cat=>{
+  if(q.severity==="blocked")catState[cat]="blocked";
+  else if(q.severity==="review_needed"&&catState[cat]!=="blocked")catState[cat]="review_needed";
+ }));
+ Object.keys(c.eligibility).forEach(k=>c.eligibility[k]=catState[k]||"eligible");
+ c.onboarding.intakeDate=TODAY;
+ c.onboarding.intake=reviewHits.length?"review_needed":"completed";
+ const consentsDone=c.onboarding.consentData==="signed"&&c.onboarding.consentTerms==="signed";
+ c.onboarding.status=reviewHits.length?"review_needed":(consentsDone?"completed":"in_progress");
+ c.flags=c.flags.filter(f=>!f.autoGen);
+ if(blockHits.length||reviewHits.length){
+  const blockedCats=[...new Set(blockHits.flatMap(q=>q.cats))];
+  const reviewCats=[...new Set(reviewHits.flatMap(q=>q.cats))].filter(x=>!blockedCats.includes(x));
+  let fd="";
+  if(blockedCats.length)fd+="Auto-disabled (do not book): "+blockedCats.map(catLabel).join(", ")+". ";
+  if(reviewCats.length)fd+="Pending medical review (do not book yet): "+reviewCats.map(catLabel).join(", ")+".";
+  c.flags.push({id:"fl"+Date.now(),autoGen:true,cats:[...blockedCats,...reviewCats],
+   category:[...blockedCats,...reviewCats].map(catLabel).join(" / "),
+   severity:blockHits.length&&!reviewHits.length?"blocked":"review_needed",
+   flagType:"intake_screening",source:"intake_form",created:TODAY,
+   frontDeskText:fd,
+   medicalText:"Questionnaire hits: "+hits.filter(q=>q.severity!=="info").map(q=>q.short+" → "+q.cats.map(catLabel).join("/")+" ("+pretty(q.severity)+")").join(" · "),
+   resolved:false});
+ }
+ const blockedN=[...new Set(blockHits.flatMap(q=>q.cats))].length;
+ if(blockHits.length&&!reviewHits.length)toast("Intake stored — "+blockedN+" categor"+(blockedN>1?"ies":"y")+" auto-disabled by contraindication rules",true);
+ else if(reviewHits.length)toast("Intake stored — flagged for medical review",true);
+ else toast("Intake stored — no contraindications, all categories enabled");
+}
+
+/* ---------- questionnaire modal (portal + staff-assisted) ---------- */
+function openIntakeForm(cid){
+ const c=cust(cid);
+ const a={};INTAKE_QUESTIONS.forEach(q=>a[q.id]=c.answers?!!c.answers[q.id]:false);
+ S.ui.intakeDraft={cid,answers:a};
+ renderIntakeModal();openModal();
+}
+function intakeToggle(qid,val){S.ui.intakeDraft.answers[qid]=val;renderIntakeModal()}
+function renderIntakeModal(){
+ const d=S.ui.intakeDraft,c=cust(d.cid);
+ const rows=INTAKE_QUESTIONS.map(q=>'<div class="check-row"><div style="flex:1"><b style="font-size:12.5px">'+esc(q.text)+'</b><div class="mini">affects: '+q.cats.map(catLabel).join(", ")+' · '+(q.severity==="blocked"?"auto-disables if yes":q.severity==="info"?"noted for staff":"medical review if yes")+'</div></div><div class="role-toggle"><button class="'+(!d.answers[q.id]?"on":"")+'" onclick="intakeToggle(\''+q.id+'\',false)">No</button><button class="'+(d.answers[q.id]?"on":"")+'" onclick="intakeToggle(\''+q.id+'\',true)">Yes</button></div></div>').join("");
+ const hits=INTAKE_QUESTIONS.filter(q=>d.answers[q.id]&&q.severity!=="info");
+ const blockedCats=[...new Set(hits.filter(q=>q.severity==="blocked").flatMap(q=>q.cats))];
+ const reviewCats=[...new Set(hits.filter(q=>q.severity==="review_needed").flatMap(q=>q.cats))].filter(x=>!blockedCats.includes(x));
+ let impact;
+ if(!hits.length)impact='<div class="alert a-ok" style="margin:12px 0 0"><span class="a-ic">✓</span><div><b>No contraindications</b>All treatment categories will be enabled after submission.</div></div>';
+ else impact='<div class="alert a-warn" style="margin:12px 0 0"><span class="a-ic">⚑</span><div><b>Impact of these answers</b>'
+  +(blockedCats.length?'Auto-disabled: <b>'+blockedCats.map(catLabel).join(", ")+'</b>. ':"")
+  +(reviewCats.length?'Medical review before first session: <b>'+reviewCats.map(catLabel).join(", ")+'</b>.':"")
+  +'</div></div>';
+ $("modal").innerHTML='<div class="m-card"><div class="m-head"><h3>Health questionnaire — '+esc(c.name)+'</h3><button class="x-btn" onclick="closeModal()">✕</button></div><div class="m-body">'
+ +'<div class="mini2" style="margin-bottom:8px">Form v3.0 · answers are stored on the customer profile (IntakeSubmission) and drive the eligibility engine automatically.</div>'
+ +rows+impact
+ +'</div><div class="m-foot"><button class="btn btn-sec" onclick="closeModal()">Cancel</button><button class="btn btn-pri" onclick="submitIntake()">Submit & e-sign</button></div></div>';
+}
+function submitIntake(){
+ const d=S.ui.intakeDraft;
+ evaluateIntake(d.cid,d.answers);
+ if(d.cid==="peter")peterMaybeFinish();
+ closeModal();render();
+}
+
+/* Péter's portal button now opens the real questionnaire */
+function peterCompleteIntake(){openIntakeForm("peter")}
+function peterMaybeFinish(){
+ const c=cust("peter"),o=c.onboarding;
+ if(o.consentTerms!=="signed"||!c.answers)return;
+ const ord=S.orders.find(x=>x.id==="o1");
+ const unresolved=c.flags.some(f=>!f.resolved);
+ if(o.intake==="completed"&&!unresolved&&c.eligibility.hbot!=="blocked"){
+  const wasLocked=ord.operational!=="eligible_to_book";
+  o.status="completed";c.crmStatus="active";ord.operational="eligible_to_book";
+  if(wasLocked)toast("✓ Onboarding complete — Péter is ELIGIBLE. His paid HBOT session can be booked.");
+ }else if(c.eligibility.hbot==="blocked"){ord.operational="blocked_due_to_contraindication"}
+}
+
+/* generalized flag resolution (was Dóra-only) */
+function resolveFlag(cid,mode){
+ const c=cust(cid);const f=c.flags.find(x=>!x.resolved);if(!f)return;
+ f.resolved=true;
+ (f.cats||["hbot","ihht","cryotherapy"]).forEach(k=>{if(k in c.eligibility)c.eligibility[k]=(mode==="conditional")?"conditionally_eligible":"blocked"});
+ c.onboarding.intake="completed";
+ c.onboarding.status="completed";
+ if(mode==="conditional")toast("Approved as conditionally eligible — decision recorded ("+TODAY+"), conditions noted on file.");
+ else toast("Categories blocked — customer will be contacted with alternatives.",true);
+ if(cid==="peter")peterMaybeFinish();
+ render();
+}
+function resolveDora(mode){resolveFlag("dora",mode)}
+
+/* ---------- Onboarding tab: survey answers stored on profile ---------- */
+CUST_TABS.onboarding=function(c){
+ const o=c.onboarding;
+ const consents=[["Data processing consent","consentData"],["General treatment & responsibility terms","consentTerms"],["Marketing consent (separate)","consentMarketing"]];
+ const rows=consents.map(([l,k])=>'<div class="check-row"><div class="ci '+(o[k]==="signed"?"pass":"warn")+'">'+(o[k]==="signed"?"✓":"…")+'</div><div style="flex:1"><b style="font-size:13px">'+l+'</b><div class="mini">ConsentRecord · v2.1 · e-signature provider'+(o[k]==="signed"?" · signed":"")+'</div></div>'+bd(o[k])+'</div>').join("");
+ const intakeTone=o.intake==="completed"?"pass":(o.intake==="review_needed"?"warn":"fail");
+ const qa=c.answers?INTAKE_QUESTIONS.map(q=>{
+   const yes=c.answers[q.id];
+   return '<div class="check-row"><div class="ci '+(yes?(q.severity==="blocked"?"fail":"warn"):"pass")+'">'+(yes?"!":"·")+'</div><div style="flex:1"><b style="font-size:12.5px">'+esc(q.short)+'</b><div class="mini">'+esc(q.text)+'</div></div>'+(yes?bd(q.severity==="info"?"monitoring":q.severity,"YES — "+(q.severity==="blocked"?"auto-disable":q.severity==="info"?"noted":"review"))+'':bd("completed","no"))+'</div>';
+  }).join("")
+  :'<div class="mini2">Questionnaire not filled yet. It can be completed in the portal or staff-assisted on a tablet.</div>';
+ let action="";
+ if(c.id==="peter"&&o.status!=="completed"&&o.status!=="review_needed")action='<div class="alert a-info" style="margin-top:12px"><span class="a-ic">✉</span><div><b>Nudge available</b>Brevo journey “Onboarding incomplete” is running. Resend the link, or complete it staff-assisted right here.</div><button class="btn btn-sec btn-sm" onclick="toast(\'Onboarding link re-sent via Brevo (simulated)\')">Resend link</button></div>';
+ if(c.flags.length&&!c.flags.find(f=>!f.resolved)===false&&c.flags.some(f=>!f.resolved))action='<div class="alert a-warn" style="margin-top:12px"><span class="a-ic">⚑</span><div><b>Intake raised a contraindication flag</b>See the Eligibility tab to review and resolve.</div><button class="btn btn-sec btn-sm" onclick="setCustTab(\'eligibility\')">Open review</button></div>';
+ return '<div class="grid g2"><div class="card"><div class="card-h"><h3>Consents</h3><span class="hint">ConsentRecord</span></div><div class="card-b">'+rows+'</div></div>'
+ +'<div class="card"><div class="card-h"><h3>Health intake</h3><span class="hint">IntakeSubmission · form v3.0</span></div><div class="card-b">'
+ +'<div class="check-row"><div class="ci '+intakeTone+'">'+(o.intake==="completed"?"✓":o.intake==="review_needed"?"!":"✗")+'</div><div style="flex:1"><b style="font-size:13px">Health questionnaire & contraindication screening</b><div class="mini">'+(c.answersDate?("submitted "+c.answersDate):"not submitted")+'</div></div>'+bd(o.intake)+'</div>'
+ +'<div class="row" style="margin-top:10px"><button class="btn btn-pri btn-sm" onclick="openIntakeForm(\''+c.id+'\')">'+(c.answers?"Review / update questionnaire":"Open questionnaire (staff-assisted)")+'</button></div>'
+ +'<hr class="hr"><div class="tag">Onboarding status</div><div style="margin-top:6px">'+bd(o.status)+'</div>'
+ +'<div class="mini" style="margin-top:8px">Rule: safety onboarding must be <b>completed</b> before the first treatment can be booked or executed — purchases are allowed at any time.</div>'
+ +'</div></div></div>'
+ +'<div class="card" style="margin-top:14px"><div class="card-h"><h3>Questionnaire answers — stored on profile</h3><span class="hint">'+(c.answersDate?("IntakeSubmission · "+c.answersDate):"—")+'</span></div><div class="card-b">'+qa+'</div></div>'
+ +action;
+};
+
+/* ---------- Eligibility tab: generalized resolve + auto-flag support ---------- */
+CUST_TABS.eligibility=function(c){
+ const role=S.ui.staffRole;
+ const grid=ELIG_CATS.map(([k,l])=>'<div style="background:var(--bg2);border-radius:10px;padding:10px 12px"><div class="tag">'+l+'</div><div style="margin-top:6px">'+bd(c.eligibility[k])+'</div></div>').join("");
+ let flagCards=c.flags.map(f=>{
+  return '<div class="card" style="margin-top:14px"><div class="card-h"><h3>Contraindication flag'+(f.autoGen?" (auto — questionnaire)":"")+'</h3><div class="role-toggle"><button class="'+(role==="front_desk"?"on":"")+'" onclick="setStaffRole(\'front_desk\')">Front desk view</button><button class="'+(role==="medical"?"on":"")+'" onclick="setStaffRole(\'medical\')">Medical reviewer view</button></div></div><div class="card-b">'
+  +'<div class="row" style="margin-bottom:8px">'+bd(f.severity)+'<span class="mini">category: '+esc(f.category)+' · source: '+pretty(f.source)+' · '+f.created+'</span>'+(f.resolved?bd("completed","resolved"):"")+'</div>'
+  +(role==="front_desk"
+    ?'<div class="alert a-warn" style="margin:0"><span class="a-ic">⚑</span><div><b>Instruction for front desk</b>'+esc(f.frontDeskText)+'<div class="mini" style="margin-top:6px">Health details are not shown at this permission level.</div></div></div>'
+    :'<div class="alert a-info" style="margin:0"><span class="a-ic">☤</span><div><b>Medical detail (restricted)</b>'+esc(f.medicalText)+'</div></div>'
+     +(!f.resolved?'<div class="row" style="margin-top:12px"><button class="btn btn-pri btn-sm" onclick="resolveFlag(\''+c.id+'\',\'conditional\')">Approve as conditionally eligible</button><button class="btn btn-danger btn-sm" onclick="resolveFlag(\''+c.id+'\',\'blocked\')">Block categories</button><span class="mini">Decision recorded with reviewer + timestamp</span></div>'
+       :'<div class="mini" style="margin-top:10px">Resolved · recorded with reviewer + timestamp</div>'))
+  +'</div></div>';
+ }).join("");
+ return '<div class="card"><div class="card-h"><h3>Eligibility by service category</h3><span class="hint">EligibilityStatus · driven by the questionnaire engine · last checked '+(c.answersDate||"—")+'</span></div><div class="card-b"><div class="grid g4">'+grid+'</div>'
+ +'<div class="mini" style="margin-top:10px">States: not checked → eligible / conditionally eligible / review needed / blocked. “Blocked” answers auto-disable a category; “review” answers pause it for a medical decision. Booking, portal and check-in all read this live.</div></div></div>'+flagCards;
+};
+
+/* ---------- Services: show contraindication rules per category ---------- */
+SCREENS.s_services=function(){
+ return '<div class="page-head"><div><h1>Services & Protocols</h1><div class="desc">Service catalog with contraindication rules, package templates and the protocol builder.</div></div></div>'
+ +'<div class="card"><div class="card-h"><h3>Service catalog</h3><span class="hint">Service + Price + contraindication rules (⛔ auto-disable · ⚠ medical review)</span></div><table class="tbl"><thead><tr><th>Service</th><th>Duration / turnover</th><th class="num">List price</th><th>Contraindications (from questionnaire)</th></tr></thead><tbody>'
+ +S.services.map(s=>{
+   const qs=contraQuestionsFor(s.cat);
+   return '<tr><td><b>'+esc(s.name)+'</b><div class="mini">'+esc(s.desc)+'</div><div style="margin-top:4px">'+bd("booked",pretty(s.cat))+'</div></td><td class="mini2">'+s.dur+' min + '+s.turn+'’</td><td class="num">'+HUF(s.price)+'</td><td><div class="pill-row">'
+   +(qs.length?qs.map(q=>'<span class="badge b-'+(q.severity==="blocked"?"danger":q.severity==="info"?"muted":"warn")+'">'+(q.severity==="blocked"?"⛔ ":q.severity==="info"?"· ":"⚠ ")+esc(q.short)+'</span>').join(""):'<span class="mini">none</span>')
+   +'</div></td></tr>';}).join("")
+ +'</tbody></table></div>'
+ +'<div class="section-t">Package templates (bérletek)</div><div class="grid g2">'
+ +S.packageTemplates.map(t=>'<div class="card"><div class="card-h"><h3>'+esc(t.name)+'</h3>'+(t.phase==="later"?bd("later","credit-based · later"):bd("active",pretty(t.type)))+'</div><div class="card-b"><div class="mini2">'+esc(t.contents)+'</div><div class="pill-row" style="margin-top:8px">'+bd("booked",t.validity)+(t.cross?bd("connected","cross-location"):bd("off","location-restricted"))+bd("paid",HUF(t.price))+'</div></div></div>').join("")
+ +'</div>'
+ +'<div class="section-t">Protocol templates (Protocol Builder)</div><div class="grid g2">'
+ +S.protocolTemplates.map(t=>'<div class="card"><div class="card-h"><h3>'+esc(t.name)+'</h3>'+bd("active",t.weeks+" weeks")+'</div><div class="card-b"><div class="mini2" style="margin-bottom:8px">'+esc(t.goal)+'</div>'
+ +t.items.map(i=>'<div class="proto-step"><div class="step-dot sd-todo">'+i.n+'</div><div style="flex:1"><b style="font-size:12.5px">'+esc(i.svc)+'</b><div class="mini">'+esc(i.freq)+'</div></div></div>').join("")
+ +'<div class="pill-row" style="margin-top:8px">'+(t.baseline?bd("baseline","baseline"):"")+(t.recheck?bd("recheck","recheck"):"")+bd("paid",HUF(t.price))+'</div>'
+ +'<div class="row" style="margin-top:10px"><button class="btn btn-pri btn-sm" onclick="openProtoAssign(\''+t.id+'\')">Assign to customer & customize</button></div>'
+ +'</div></div>').join("")
+ +'</div>';
+};
+
+/* ---------- Devices: contraindication rules on device cards ---------- */
+SCREENS.s_devices=function(){
+ return '<div class="page-head"><div><h1>Devices & Rooms</h1><div class="desc">Devices carry their contraindication rules — the eligibility engine enforces them automatically at booking and check-in.</div></div></div>'
+ +'<div class="grid g3">'
+ +S.devices.map(d=>{
+  const qs=contraQuestionsFor(d.type);
+  return '<div class="card"><div class="card-h"><h3>'+esc(d.name)+'</h3>'+bd(d.status)+'</div><div class="card-b"><dl class="dl" style="grid-template-columns:110px 1fr"><dt>Room</dt><dd>'+esc(d.room)+'</dd><dt>Last maint.</dt><dd>'+d.lastMaint+'</dd><dt>Next maint.</dt><dd>'+d.nextMaint+(d.maintDueSoon?' <span class="badge b-warn">due soon</span>':"")+'</dd></dl>'
+  +(qs.length?'<div class="tag" style="margin-top:10px">Contraindication rules</div><div class="pill-row" style="margin-top:6px">'+qs.map(q=>'<span class="badge b-'+(q.severity==="blocked"?"danger":q.severity==="info"?"muted":"warn")+'">'+(q.severity==="blocked"?"⛔ ":q.severity==="info"?"· ":"⚠ ")+esc(q.short)+'</span>').join("")+'</div>':"")
+  +(d.maintNote?'<div class="alert a-danger" style="margin:10px 0 0"><span class="a-ic">⚙</span><div>'+esc(d.maintNote)+'</div></div>':"")
+  +'</div></div>';}).join("")
+ +'</div>'
+ +'<div class="card" style="margin-top:14px"><div class="card-h"><h3>Rooms</h3></div><table class="tbl"><thead><tr><th>Room</th><th>Type</th><th>Status</th></tr></thead><tbody>'
+ +S.rooms.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td><td class="mini2">'+pretty(r.type)+'</td><td>'+bd(r.status)+'</td></tr>').join("")
+ +'</tbody></table></div>'
+ +'<div class="alert a-info" style="margin-top:14px"><span class="a-ic">◆</span><div><b>Multi-location ready</b>'+esc(S.location.multiNote)+' Rooms, devices, stock, staff and packages all carry a locationId.</div></div>';
+};
+
+/* ---------- 3. Portal: direct booking from My Protocol & My Packages ---------- */
+function svcIdByName(n){const s=S.services.find(x=>x.name===n);return s?s.id:null}
+
+function portalBook(sid){ // redefined with eligibility guards
+ const c=pc(),s=svc(sid);
+ if(s.requiresIntake&&!["completed","review_needed"].includes(c.onboarding.status)){toast("Finish your safety onboarding first",true);go("home");return}
+ const el=c.eligibility[s.cat];
+ if(el==="blocked"){toast("This treatment isn’t available for you based on your health questionnaire",true);return}
+ if(el==="review_needed"){toast("This category is pending medical review — our team will contact you shortly",true);return}
+ $("modal").innerHTML='<div class="m-card"><div class="m-head"><h3>Book '+esc(s.name)+'</h3><button class="x-btn" onclick="closeModal()">✕</button></div><div class="m-body">'
+ +'<div class="grid g2"><div><label class="lbl">Day</label><select class="inp" id="pbDay"><option>Today · 22 Jul</option><option>Tomorrow · 23 Jul</option><option>Fri · 24 Jul</option></select></div>'
+ +'<div><label class="lbl">Time</label><select class="inp" id="pbTime"><option>10:00</option><option>14:00</option><option selected>16:00</option><option>17:00</option></select></div></div>'
+ +'<div class="alert a-ok" style="margin-top:14px;margin-bottom:0"><span class="a-ic">✓</span><div><b>All set on our side</b>Room, device and specialist are available. '+(sid==="cryo"&&c.id==="anna"?"1 session will be deducted from your bérlet after the treatment.":"You can pay after your session at the front desk or online.")+'</div></div>'
+ +'</div><div class="m-foot"><button class="btn btn-sec" onclick="closeModal()">Cancel</button><button class="btn btn-pri" onclick="portalBookConfirm(\''+sid+'\')">Confirm booking</button></div></div>';
+ openModal();
+}
+
+SCREENS.p_protocol=function(){
+ const c=pc();
+ const proto=S.customerProtocols.find(p=>p.customer===c.id&&p.status==="active");
+ if(!proto)return '<div class="page-head"><div><h1>My Protocol</h1></div></div><div class="card"><div class="card-b"><div class="mini2">You don’t have an active protocol yet. Protocols combine several treatments toward one goal — with a baseline measurement, a recommended schedule and a recheck to prove progress.</div><div class="section-t">Popular protocols</div>'
+  + S.protocolTemplates.slice(0,3).map(t=>'<div class="proto-step"><div class="step-dot sd-todo">'+t.weeks+'</div><div style="flex:1"><b style="font-size:13px">'+esc(t.name)+'</b><div class="mini">'+esc(t.goal)+' · '+t.weeks+' weeks · '+HUF(t.price)+'</div></div><button class="btn btn-sec btn-sm" onclick="toast(\'Our team will contact you about this protocol (simulated)\')">I’m interested</button></div>').join("")+'</div></div>';
+ const tpl=S.protocolTemplates.find(t=>t.name===proto.template);
+ const totDone=proto.steps.reduce((a,s)=>a+s.done,0),tot=proto.steps.reduce((a,s)=>a+s.total,0);
+ return '<div class="page-head"><div><h1>My Protocol — '+esc(proto.template)+'</h1><div class="desc">'+esc(tpl?tpl.goal:"")+'</div></div>'+bd("active")+'</div>'
+ +'<div class="grid g3" style="margin-bottom:14px">'
+ +'<div class="kpi"><div class="k-label">Progress</div><div class="k-val">'+Math.round(totDone/tot*100)+'%</div><div class="k-sub">'+totDone+' of '+tot+' sessions</div></div>'
+ +'<div class="kpi"><div class="k-label">Baseline</div><div class="k-val">'+(proto.baselineDone&&proto.baselineDone!=="pending"?"✓":"—")+'</div><div class="k-sub">'+(proto.baselineDone==="pending"?"to be scheduled":proto.baselineDone?("done "+proto.baselineDone):"not part of this protocol")+'</div></div>'
+ +'<div class="kpi"><div class="k-label">Recheck</div><div class="k-val">'+(proto.recheckDue?proto.recheckDue.slice(5):"—")+'</div><div class="k-sub">'+(proto.recheckDue?"book it in the last protocol week":"—")+'</div></div>'
+ +'</div>'
+ +'<div class="card"><div class="card-h"><h3>Your plan — book each step directly</h3><span class="hint">'+(proto.customized?("customized for you by "+esc(proto.assignedBy)):"standard plan")+'</span></div><div class="card-b">'
+ +proto.steps.map(s=>{
+   const sid=svcIdByName(s.svc);
+   const btn=s.done>=s.total?bd("completed","done ✓"):(sid?'<button class="btn btn-pri btn-sm" onclick="portalBook(\''+sid+'\')">Book next</button>':"");
+   return '<div class="proto-step"><div class="step-dot '+(s.done>=s.total?"sd-done":s.done>0?"sd-cur":"sd-todo")+'">'+(s.done>=s.total?"✓":s.done)+'</div><div style="flex:1"><b style="font-size:13px">'+esc(s.svc)+'</b><div class="mini">'+s.done+' of '+s.total+' done</div></div><div style="width:130px"><div class="bar"><i style="width:'+(s.done/s.total*100)+'%"></i></div></div>'+btn+'</div>';}).join("")
+ +'</div></div>';
+};
+
+SCREENS.p_mypackages=function(){
+ const c=pc();
+ const pkgs=S.packages.filter(p=>p.customer===c.id);
+ let body="";
+ if(pkgs.length)body=pkgs.map(p=>{
+  const sid=p.svcId||svcIdByName((p.name||"").replace(/ \d+.*$/,""))||"cryo";
+  const left=p.total-p.used;
+  return '<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>'+esc(p.name)+'</h3>'+bd(p.status)+'</div><div class="card-b">'
+  +'<div class="row"><div style="text-align:center;padding:6px 18px 6px 0"><div class="meas-big">'+left+'</div><div class="mini">left</div></div><div style="flex:1"><div class="bar"><i style="width:'+(p.used/p.total*100)+'%"></i></div><div class="mini" style="margin-top:6px">'+p.used+' of '+p.total+' used · valid until '+p.expires+'</div><div class="pill-row" style="margin-top:8px">'+(p.crossLocation?bd("connected","usable at any Aerum location"):bd("off","home location only"))+'</div></div>'
+  +'<div style="padding-left:14px">'+(left>0?'<button class="btn btn-pri" onclick="portalBook(\''+sid+'\')">Book a session</button>':bd("expired","used up"))+'</div></div>'
+  +'</div></div>';}).join("");
+ else if(c.id==="peter")body='<div class="card"><div class="card-h"><h3>1 × HBOT Session (single purchase)</h3>'+(c.onboarding.status==="completed"?bd("eligible_to_book"):bd("pending_onboarding"))+'</div><div class="card-b"><div class="mini2">Paid 20 Jul · '+HUF(42000)+' · webshop order WS-2026-1147.'+(c.onboarding.status==="completed"?" You can book it now.":" Finish onboarding to book your session.")+'</div>'
+  +(c.onboarding.status==="completed"?'<div style="margin-top:10px"><button class="btn btn-pri btn-sm" onclick="portalBook(\'hbot\')">Book my HBOT session</button></div>':'<div style="margin-top:10px"><button class="btn btn-pri btn-sm" onclick="go(\'home\')">Finish onboarding</button></div>')+'</div></div>';
+ else body='<div class="card"><div class="card-b mini2">No active bérlet. Browse packages in the shop — bérlets give you a better per-session price and work across Aerum locations.</div></div>';
+ return '<div class="page-head"><div><h1>My Packages</h1><div class="desc">Your bérlets — book directly from here, remaining sessions update after each treatment.</div></div></div>'+body;
+};
+
+/* ---------- 4. Editable measurements on customer profile ---------- */
+const METRIC_TEMPLATES=[["VO2 Max","ml/kg/min","up"],["RMR","kcal/day","up"],["HRV (rMSSD)","ms","up"],["Body Fat (InBody)","%","down"],["Skeletal Muscle Mass","kg","up"],["Blood Pressure (sys)","mmHg","down"],["Grip Strength","kg","up"],["Balance Score","pts","up"],["Cognitive Score","pts","up"]];
+CUST_TABS.measurements=function(c){
+ const ms=S.measurements[c.id]||[];
+ const head='<div class="row" style="margin-bottom:12px"><span class="mini2">CustomerMeasurement — record new data points here; the portal shows the customer-friendly view.</span><span class="sp"></span><button class="btn btn-pri btn-sm" onclick="openAddMeasurement(\''+c.id+'\')">＋ Record measurement</button></div>';
+ if(!ms.length)return head+'<div class="card"><div class="card-b mini2">No measurements yet — record a baseline (VO2 max, RMR, HRV, InBody, grip strength…).</div></div>';
+ return head+'<div class="grid g2">'+ms.map(m=>{
+  const first=m.series[0],last=m.series[m.series.length-1];
+  const delta=+(last.v-first.v).toFixed(1);
+  const good=(m.goodDir==="up"&&delta>=0)||(m.goodDir==="down"&&delta<=0);
+  const max=Math.max(...m.series.map(x=>x.v)),min=Math.min(...m.series.map(x=>x.v));
+  const spark='<div class="spark">'+m.series.map((x,i)=>{const h=max===min?60:20+((x.v-min)/(max-min))*80;return '<i style="height:'+h+'%" class="'+(i===m.series.length-1?"hi":"")+'" title="'+x.d+': '+x.v+'"></i>'}).join("")+'</div>';
+  return '<div class="card"><div class="card-h"><h3>'+esc(m.type)+'</h3><div class="row">'+bd(m.role==="monitoring"?"monitoring":"recheck",m.role)+'<button class="btn btn-sec btn-sm" onclick="openAddMeasurement(\''+c.id+'\',\''+esc(m.type)+'\')">＋ data point</button></div></div><div class="card-b">'
+  +'<div class="row"><div><span class="meas-big">'+last.v+'</span> <span class="mini">'+m.unit+'</span><div class="'+(good?"delta-up":"delta-down")+'">'+(delta>0?"+":"")+delta+' vs baseline ('+first.v+')</div></div><div class="sp"></div><div style="width:130px">'+spark+'</div></div>'
+  +'<div class="mini" style="margin-top:8px">'+m.series.length+' data points · '+first.d+' → '+last.d+(m.staffNote?'<br><b>Staff note:</b> '+esc(m.staffNote):"")+'</div>'
+  +'</div></div>';}).join("")+'</div>';
+};
+function openAddMeasurement(cid,type){
+ const existing=(S.measurements[cid]||[]).map(m=>m.type);
+ const names=[...new Set([...existing,...METRIC_TEMPLATES.map(t=>t[0])])];
+ $("modal").innerHTML='<div class="m-card"><div class="m-head"><h3>New data point — '+esc(cust(cid).name)+'</h3><button class="x-btn" onclick="closeModal()">✕</button></div><div class="m-body">'
+ +'<div class="grid g2"><div><label class="lbl">Metric</label><select class="inp" id="amType">'+names.map(n=>'<option '+(n===type?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select></div>'
+ +'<div><label class="lbl">Value</label><input class="inp" id="amVal" type="number" step="any" placeholder="e.g. 37.2"></div></div>'
+ +'<div class="grid g2" style="margin-top:10px"><div><label class="lbl">Role</label><select class="inp" id="amRole"><option>baseline</option><option>recheck</option><option selected>monitoring</option><option>one_off</option></select></div>'
+ +'<div><label class="lbl">Interpretation note (optional)</label><input class="inp" id="amNote" placeholder="Staff note…"></div></div>'
+ +'<div class="mini" style="margin-top:10px">Stored as CustomerMeasurement with date '+TODAY+', source: manual entry. Device/lab API auto-import is a later integration.</div>'
+ +'</div><div class="m-foot"><button class="btn btn-sec" onclick="closeModal()">Cancel</button><button class="btn btn-pri" onclick="saveMeasurement(\''+cid+'\')">Save data point</button></div></div>';
+ openModal();
+}
+function saveMeasurement(cid){
+ const type=document.getElementById("amType").value;
+ const v=parseFloat(document.getElementById("amVal").value);
+ const role=document.getElementById("amRole").value;
+ const note=(document.getElementById("amNote").value||"").trim();
+ if(isNaN(v)){toast("Enter a numeric value",true);return}
+ if(!S.measurements[cid])S.measurements[cid]=[];
+ let m=S.measurements[cid].find(x=>x.type===type);
+ if(!m){const t=METRIC_TEMPLATES.find(x=>x[0]===type)||[type,"","up"];m={type,unit:t[1],role:"monitoring",series:[],goodDir:t[2]||"up",staffNote:""};S.measurements[cid].push(m)}
+ m.series.push({d:TODAY,v,role});
+ if(note)m.staffNote=note;
+ closeModal();toast("Measurement recorded — "+type+": "+v+(m.unit?" "+m.unit:""));render();
+}
+
+/* ---------- 5. Check-in: clickable blockers ---------- */
+function checkinChecks(b){
+ const c=cust(b.customer),s=svc(b.service);
+ const out=[];
+ out.push({l:"Identity confirmed",st:"pass",d:c.name+" · "+c.phone});
+ out.push({l:"Booking status",st:["booked","confirmed","checked_in","in_treatment","completed"].includes(b.status)?"pass":"warn",d:pretty(b.status),link:{screen:"calendar"}});
+ out.push({l:"Payment / package entitlement",st:"pass",d:b.entitlement,link:{screen:"customers",params:{id:b.customer,tab:"orders"}}});
+ out.push({l:"Intake & consents",st:c.onboarding.status==="completed"?"pass":"fail",d:"Onboarding: "+pretty(c.onboarding.status)+(c.onboarding.status!=="completed"?" — open profile to fix":""),link:{screen:"customers",params:{id:b.customer,tab:"onboarding"}}});
+ const elig=c.eligibility[s.cat];
+ out.push({l:"Eligibility — "+s.name,st:elig==="eligible"?"pass":elig==="conditionally_eligible"?"warn":"fail",d:pretty(elig)+(elig!=="eligible"?" — open eligibility to review":""),link:{screen:"customers",params:{id:b.customer,tab:"eligibility"}}});
+ if(c.flags.length&&c.flags.some(f=>!f.resolved))out.push({l:"Contraindication warning",st:elig==="eligible"||elig==="conditionally_eligible"?"warn":"fail",d:"Flag on file — "+(elig==="eligible"?"this category is cleared, proceed with note":"category on hold, open review"),link:{screen:"customers",params:{id:b.customer,tab:"eligibility"}}});
+ out.push({l:"Room / device / staff assigned",st:"pass",d:b.room+(b.device?" · "+b.device:"")+" · "+b.staff,link:{screen:"devices"}});
+ return out;
+}
+SCREENS.s_checkin=function(){
+ const arrivals=S.bookings.filter(b=>b.status!=="cancelled").sort((a,b)=>a.start<b.start?-1:1);
+ const cards=arrivals.map(b=>{
+  const c=cust(b.customer),s=svc(b.service);const open=S.ui.checkinExpanded===b.id;
+  const checks=checkinChecks(b);const ok=!checks.some(x=>x.st==="fail");
+  let actions="";
+  if(b.status==="booked"||b.status==="confirmed")actions='<button class="btn btn-pri btn-sm" '+(ok?"":"disabled")+' onclick="event.stopPropagation();doCheckin(\''+b.id+'\')">Check in</button>';
+  else if(b.status==="checked_in")actions='<button class="btn btn-gold btn-sm" onclick="event.stopPropagation();startTreatment(\''+b.id+'\')">▶ Start treatment</button>';
+  else if(b.status==="in_treatment")actions='<button class="btn btn-pri btn-sm" onclick="event.stopPropagation();completeTreatment(\''+b.id+'\')">✓ Complete treatment</button>';
+  else actions=bd(b.status);
+  const rowsHtml=checks.map(ch=>{
+   const clickable=ch.st!=="pass"&&ch.link;
+   const on=clickable?' onclick="event.stopPropagation();go(\''+ch.link.screen+'\','+JSON.stringify(ch.link.params||{}).replace(/"/g,"&quot;")+')"':'';
+   return '<div class="check-row'+(clickable?" clickable":"")+'"'+on+'><div class="ci '+ch.st+'">'+(ch.st==="pass"?"✓":ch.st==="warn"?"!":"✗")+'</div><div style="flex:1"><b style="font-size:12.5px">'+esc(ch.l)+'</b><div class="mini">'+esc(ch.d)+'</div></div>'+(clickable?'<span class="badge b-info">resolve →</span>':"")+'</div>';
+  }).join("");
+  return '<div class="card" style="margin-bottom:12px"><div class="card-h" style="cursor:pointer" onclick="toggleCheckin(\''+b.id+'\')"><div class="row"><b>'+b.start+'</b><div class="avatar" style="width:30px;height:30px;font-size:11px">'+c.initials+'</div><div><b style="font-size:13.5px">'+esc(c.name)+'</b><div class="mini">'+esc(s.name)+' · '+esc(b.staff)+' · '+esc(b.room)+'</div></div></div><div class="row">'+bd(b.status)+actions+'<span class="mini">'+(open?"▲":"▼")+'</span></div></div>'
+  +(open?'<div class="card-b">'+rowsHtml+'</div>':"")
+  +'</div>';}).join("");
+ return '<div class="page-head"><div><h1>Check-in</h1><div class="desc">Today’s arrivals — any blocker in the validation list is clickable and takes you straight to where it can be fixed.</div></div></div>'
+ +'<div class="alert a-warn"><span class="a-ic">🚫</span><div><b>Walk-in lookup: Péter Nagy</b>Has a <b>paid</b> HBOT order (WS-2026-1147) but onboarding is incomplete → check-in refused. Open his profile to run the questionnaire staff-assisted, or he can finish in the portal.</div><button class="btn btn-sec btn-sm" onclick="go(\'customers\',{id:\'peter\',tab:\'onboarding\'})">Open profile</button></div>'
+ +cards;
+};
+
+/* ---------- 6. Protocol customization & assignment ---------- */
+function addDays(dstr,n){const d=new Date(dstr+"T00:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function openProtoCustomize(cpId){
+ const p=S.customerProtocols.find(x=>x.id===cpId);if(!p)return;
+ S.ui.protoDraft={mode:"customize",cpId,customer:p.customer,name:p.template,steps:p.steps.map(s=>({svc:s.svc,total:s.total,done:s.done})),note:""};
+ renderProtoModal();openModal();
+}
+function openProtoAssign(tplId){
+ const t=S.protocolTemplates.find(x=>x.id===tplId);if(!t)return;
+ S.ui.protoDraft={mode:"assign",tplId,customer:"corp",name:t.name,steps:t.items.map(i=>({svc:i.svc,total:i.n,done:0})),note:""};
+ renderProtoModal();openModal();
+}
+function protoDraftSync(){
+ const d=S.ui.protoDraft;if(!d)return;
+ d.steps.forEach((s,i)=>{const el=document.getElementById("ps_"+i);if(el&&el.value!==""){const v=parseInt(el.value);if(!isNaN(v))s.total=Math.max(s.done||0,Math.max(1,v))}});
+ const n=document.getElementById("psNote");if(n)d.note=n.value;
+ const cs=document.getElementById("psCust");if(cs&&cs.value)d.customer=cs.value;
+}
+function protoCustChange(){protoDraftSync();renderProtoModal()}
+function protoAddStep(){
+ protoDraftSync();
+ const sel=document.getElementById("psAdd");const s=svc(sel.value);if(!s)return;
+ if(S.ui.protoDraft.steps.some(x=>x.svc===s.name)){toast("Already part of this protocol",true);return}
+ S.ui.protoDraft.steps.push({svc:s.name,total:4,done:0});renderProtoModal();
+}
+function protoRemoveStep(i){
+ protoDraftSync();const d=S.ui.protoDraft;
+ if(d.steps[i].done>0){toast("Cannot remove — sessions already completed. Reduce the target instead.",true);return}
+ d.steps.splice(i,1);renderProtoModal();
+}
+function renderProtoModal(){
+ const d=S.ui.protoDraft;const c=cust(d.customer);
+ const custSel=d.mode==="assign"?'<div style="margin-bottom:12px"><label class="lbl">Assign to customer</label><select class="inp" id="psCust" onchange="protoCustChange()">'+Object.values(S.customers).map(x=>'<option value="'+x.id+'" '+(d.customer===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select></div>':'';
+ const stepRows=d.steps.map((s,i)=>{
+  const sv=S.services.find(x=>x.name===s.svc);
+  const elig=sv?c.eligibility[sv.cat]:"eligible";
+  const eligBadge=elig==="eligible"?"":(elig==="conditionally_eligible"?bd("conditionally_eligible","conditional"):bd(elig));
+  return '<div class="proto-step"><div style="flex:1"><b style="font-size:13px">'+esc(s.svc)+'</b><div class="mini">'+(s.done?s.done+" already completed · ":"")+'target sessions:</div></div>'+eligBadge
+  +'<input class="inp" id="ps_'+i+'" type="number" min="'+Math.max(1,s.done)+'" value="'+s.total+'" style="width:76px">'
+  +'<button class="btn btn-danger btn-sm" onclick="protoRemoveStep('+i+')">✕</button></div>';
+ }).join("");
+ const addable=S.services.filter(x=>!d.steps.some(st=>st.svc===x.name));
+ const warn=d.steps.some(s=>{const sv=S.services.find(x=>x.name===s.svc);return sv&&["review_needed","blocked","not_checked"].includes(c.eligibility[sv.cat])})
+  ?'<div class="alert a-warn" style="margin-top:10px;margin-bottom:0"><span class="a-ic">⚑</span><div><b>Eligibility warning</b>Some components are not (yet) eligible for '+esc(c.name)+' — they can stay in the plan but cannot be booked until cleared.</div></div>':"";
+ $("modal").innerHTML='<div class="m-card"><div class="m-head"><h3>'+(d.mode==="customize"?"Customize protocol — "+esc(c.name):"Assign protocol — "+esc(d.name))+'</h3><button class="x-btn" onclick="closeModal()">✕</button></div><div class="m-body">'
+ +custSel
+ +'<div class="tag" style="margin-bottom:6px">'+esc(d.name)+' — components</div>'+stepRows
+ +'<div class="row" style="margin-top:12px"><select class="inp" id="psAdd" style="flex:1">'+addable.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select><button class="btn btn-sec btn-sm" onclick="protoAddStep()">＋ Add component</button></div>'
+ +'<div style="margin-top:12px"><label class="lbl">Customization note (recorded on CustomerProtocol)</label><textarea class="inp" id="psNote" rows="2" placeholder="e.g. HBOT reduced due to schedule; PEMF increased…">'+esc(d.note)+'</textarea></div>'
+ +warn
+ +'</div><div class="m-foot"><button class="btn btn-sec" onclick="closeModal()">Cancel</button><button class="btn btn-pri" onclick="protoSave()">'+(d.mode==="customize"?"Save customization":"Assign protocol")+'</button></div></div>';
+}
+function protoSave(){
+ protoDraftSync();const d=S.ui.protoDraft;
+ if(!d.steps.length){toast("A protocol needs at least one component",true);return}
+ if(d.mode==="customize"){
+  const p=S.customerProtocols.find(x=>x.id===d.cpId);
+  p.steps=d.steps.map(s=>({svc:s.svc,done:s.done||0,total:s.total,note:""}));
+  p.customized=true;
+  if(d.note)p.customNote=(p.customNote?p.customNote+" · ":"")+d.note+" ("+TODAY+")";
+  toast("Protocol updated for "+cust(p.customer).name);
+ }else{
+  const t=S.protocolTemplates.find(x=>x.id===d.tplId);
+  const end=addDays(TODAY,t.weeks*7);
+  S.customerProtocols.push({id:"cp"+Date.now(),customer:d.customer,template:t.name,status:"active",start:TODAY,targetEnd:end,customized:!!d.note,customNote:d.note||"",assignedBy:"Judit Horváth",baselineDone:t.baseline?"pending":null,recheckDue:t.recheck?end:null,steps:d.steps.map(s=>({svc:s.svc,done:0,total:s.total,note:""}))});
+  toast("Protocol assigned to "+cust(d.customer).name+" — visible in their portal immediately");
+ }
+ closeModal();render();
+}
+
+/* ---------- Packages & Protocols tab: customize button + robust badges ---------- */
+CUST_TABS.packages=function(c){
+ const pkgs=S.packages.filter(k=>k.customer===c.id);
+ const protos=S.customerProtocols.filter(k=>k.customer===c.id);
+ let html="";
+ if(!pkgs.length&&!protos.length)html='<div class="card" style="margin-bottom:14px"><div class="card-b mini2">No packages or protocols yet.'+(c.id==="peter"?" Péter holds a paid single HBOT entitlement (order WS-2026-1147) — see Orders & Payments.":"")+' Assign a protocol from Services & Protocols.</div></div>';
+ html+=pkgs.map(p=>{
+  const left=p.total-p.used;
+  return '<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>'+esc(p.name)+'</h3>'+bd(p.status)+'</div><div class="card-b">'
+  +'<div class="row"><div style="flex:1"><div class="bar"><i style="width:'+(p.used/p.total*100)+'%"></i></div><div class="mini" style="margin-top:6px">'+p.used+' used · <b>'+left+' remaining</b> · expires '+p.expires+'</div></div>'
+  +'<div style="text-align:right"><div class="meas-big">'+left+'</div><div class="mini">sessions left</div></div></div>'
+  +'<div class="pill-row" style="margin-top:10px">'+bd("active","session_based")+(p.crossLocation?bd("connected","cross-location enabled"):bd("off","home location only"))+bd("paid",HUF(p.price))+'</div>'
+  +'<div class="section-t">Usage history (PackageUsage)</div><table class="tbl"><thead><tr><th>Date</th><th>Service</th><th>Location</th><th class="num">Deducted</th></tr></thead><tbody>'
+  +p.usage.map(u=>'<tr><td>'+u.date+'</td><td>'+esc(u.service)+'</td><td class="mini2">'+esc(u.loc)+'</td><td class="num">−1</td></tr>').join("")
+  +'</tbody></table></div></div>';}).join("");
+ html+=protos.map(pr=>{
+  const totDone=pr.steps.reduce((a,s)=>a+s.done,0),tot=pr.steps.reduce((a,s)=>a+s.total,0);
+  const tpl=S.protocolTemplates.find(t=>t.name===pr.template);
+  return '<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Protocol — '+esc(pr.template)+'</h3><div class="row">'+bd(pr.status)+'<button class="btn btn-sec btn-sm" onclick="openProtoCustomize(\''+pr.id+'\')">✎ Customize</button></div></div><div class="card-b">'
+  +'<div class="mini2" style="margin-bottom:8px">'+esc(tpl?tpl.goal:"")+'</div>'
+  +'<div class="row"><div style="flex:1"><div class="bar gold"><i style="width:'+(tot?totDone/tot*100:0)+'%"></i></div><div class="mini" style="margin-top:6px">'+totDone+' of '+tot+' sessions · started '+pr.start+' · target end '+pr.targetEnd+'</div></div></div>'
+  +'<div class="pill-row" style="margin-top:10px">'
+  +(pr.baselineDone?(pr.baselineDone==="pending"?bd("pending","baseline pending"):bd("baseline","baseline done "+pr.baselineDone)):"")
+  +(pr.recheckDue?bd("recheck","recheck due "+pr.recheckDue):"")
+  +(pr.customized?bd("conditionally_eligible","customized"):"")+'</div>'
+  +(pr.customized&&pr.customNote?'<div class="mini" style="margin-top:8px">Customization: '+esc(pr.customNote)+' — by '+esc(pr.assignedBy)+'</div>':"")
+  +'<div class="section-t">Steps</div>'+pr.steps.map(s=>'<div class="proto-step"><div class="step-dot '+(s.done>=s.total?"sd-done":s.done>0?"sd-cur":"sd-todo")+'">'+(s.done>=s.total?"✓":s.done)+'</div><div style="flex:1"><b style="font-size:13px">'+esc(s.svc)+'</b><div class="mini">'+s.done+' / '+s.total+(s.note?" · "+esc(s.note):"")+'</div></div><div style="width:110px"><div class="bar"><i style="width:'+(s.done/s.total*100)+'%"></i></div></div></div>').join("")
+  +'</div></div>';}).join("");
+ return html;
+};
+render();
+
+</script>
+</body>
+</html>
